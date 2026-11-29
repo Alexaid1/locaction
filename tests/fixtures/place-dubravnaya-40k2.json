@@ -1,0 +1,261 @@
+{
+  "schema": "locaction.card/1",
+  "card_id": "p_128a87b134",
+  "created_at": "2026-11-29T16:33:41.137150+03:00",
+  "point": {
+    "lat": 55.8450929,
+    "lon": 37.3525324,
+    "address": null,
+    "building": null,
+    "district": null,
+    "adm_area": null
+  },
+  "params": {
+    "schema": "locaction.params/1",
+    "category_id": "food.coffee",
+    "source": "form",
+    "missing": []
+  },
+  "engine": {
+    "kind": "place_v1",
+    "version": "place-1",
+    "features_version": null,
+    "data_as_of": "2026-11-27"
+  },
+  "place": {
+    "score": null,
+    "indicators": [
+      {
+        "id": "metro_walk_m",
+        "label": "До метро или МЦД пешком",
+        "value": 633,
+        "unit": "m",
+        "zone": "point",
+        "percentile_city": null,
+        "share_below_city": 40.7,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "metro"
+      },
+      {
+        "id": "competitors_5min",
+        "label": "Конкуренты, 5 минут пешком",
+        "value": 0,
+        "unit": "count",
+        "zone": "walk5",
+        "percentile_city": null,
+        "share_below_city": 0.0,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "competitor"
+      },
+      {
+        "id": "competitors_10min",
+        "label": "Конкуренты, 10 минут пешком",
+        "value": 11,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "share_below_city": 53.5,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "competitor"
+      },
+      {
+        "id": "retail_5min",
+        "label": "Магазины, кафе и услуги",
+        "value": 32,
+        "unit": "count",
+        "zone": "walk5",
+        "percentile_city": null,
+        "share_below_city": 58.7,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "building"
+      },
+      {
+        "id": "residents_5min",
+        "label": "Жители, 5 минут пешком",
+        "value": 6832,
+        "unit": "people",
+        "zone": "walk5",
+        "percentile_city": null,
+        "share_below_city": 89.9,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "residents"
+      },
+      {
+        "id": "residents_10min",
+        "label": "Жители, 10 минут пешком",
+        "value": 32843,
+        "unit": "people",
+        "zone": "walk10",
+        "percentile_city": null,
+        "share_below_city": 94.1,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "residents"
+      },
+      {
+        "id": "offices_10min",
+        "label": "Офисы",
+        "value": 14,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "share_below_city": 70.3,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "office"
+      },
+      {
+        "id": "anchors_10min",
+        "label": "Супермаркеты, ТЦ, клиники, фитнес",
+        "value": 27,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "share_below_city": 86.1,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "anchor"
+      },
+      {
+        "id": "university_10min",
+        "label": "Вузы и колледжи",
+        "value": 0,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "share_below_city": 0.0,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "university"
+      },
+      {
+        "id": "stops_5min",
+        "label": "Остановки",
+        "value": 3,
+        "unit": "count",
+        "zone": "walk5",
+        "percentile_city": null,
+        "share_below_city": 31.1,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "stop"
+      },
+      {
+        "id": "street_class",
+        "label": "Ближайшая улица",
+        "value": null,
+        "unit": "text",
+        "zone": "point",
+        "percentile_city": null,
+        "share_below_city": null,
+        "text": "крупная улица",
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "street"
+      },
+      {
+        "id": "street_dist_m",
+        "label": "До крупной или пешеходной улицы",
+        "value": 160,
+        "unit": "m",
+        "zone": "point",
+        "percentile_city": null,
+        "share_below_city": 80.9,
+        "text": null,
+        "note": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "street"
+      }
+    ]
+  },
+  "forecast": {
+    "status": "unavailable",
+    "horizon_months": 12,
+    "probability": null,
+    "interval": null,
+    "baseline": null,
+    "quality": null,
+    "drivers": [],
+    "message": "Прогноз на год пока не показываем: проверенной модели нет"
+  },
+  "flows": {
+    "status": "unavailable",
+    "label": "потоки пока не считаем",
+    "unit": "people_per_hour",
+    "periods": [],
+    "segments": null
+  },
+  "map": {
+    "radius_m": 800,
+    "points": []
+  },
+  "field_checks": [
+    "Вход: с улицы или со двора, есть ли ступени, видна ли вывеска",
+    "Посчитать людей мимо входа утром, днём и вечером",
+    "Пройти пешком по конкурентам: часть могла закрыться или не попасть на карту"
+  ],
+  "limits": [
+    "Это показатели окружения, а не прогноз успеха бизнеса",
+    "Расстояния - по пешим улицам OpenStreetMap; от центра здания до фасада может быть ближе или дальше",
+    "Конкуренты и организации - по OpenStreetMap: часть могла закрыться или не нанесена",
+    "Жители - модельная оценка GHS-POP, не перепись",
+    "Для кофеен конкурентами считаются кофейни и кафе вместе"
+  ],
+  "sources": [
+    {
+      "id": "osm",
+      "name": "© участники OpenStreetMap",
+      "as_of": "2026-11-27",
+      "license": "ODbL 1.0"
+    },
+    {
+      "id": "mos_metro",
+      "name": "data.mos.ru: входы метро и МЦД",
+      "as_of": "2026-11-25",
+      "license": null
+    },
+    {
+      "id": "mos_stops",
+      "name": "data.mos.ru: остановки наземного транспорта",
+      "as_of": "2026-11-25",
+      "license": null
+    },
+    {
+      "id": "ghs_pop",
+      "name": "GHS-POP R2023A (JRC), эпоха 2025",
+      "as_of": "2025",
+      "license": null
+    }
+  ],
+  "explain": {
+    "available": false,
+    "price_rub": null
+  }
+}

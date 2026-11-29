@@ -36,9 +36,10 @@ export function indicatorValue({ value, unit, text }) {
 
 // «Больше, чем у N% мест Москвы» - описание, а не оценка. Округляем вниз, чтобы фраза всегда была верной.
 export function shareBelowText(share) {
-  if (share === null || share === undefined) return null;
+  // Доля 0 - меньше нет нигде: сказать «больше, чем у кого-то» нельзя, строку не показываем.
+  if (share === null || share === undefined || share <= 0) return null;
   const n = Math.floor(share + 1e-9);
-  return n < 1 ? 'больше, чем менее чем у 1% мест Москвы' : `больше, чем у ${n}% мест Москвы`;
+  return n < 1 ? 'меньше почти ни у одного места Москвы' : `больше, чем у ${n}% мест Москвы`;
 }
 
 export const ZONE_LABEL = {

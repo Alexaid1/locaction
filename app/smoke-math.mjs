@@ -39,6 +39,9 @@ export function positionAt(path, s) {
 
 export const particleBudget = (meanIntensity) => Math.min(700, Math.round(40 + 900 * Math.max(0, meanIntensity)));
 
+// На медленном устройстве частиц становится меньше, но не меньше 40; больше, чем было, не становится никогда.
+export const slowerBudget = (budget) => Math.min(budget, Math.max(40, Math.round(budget * 0.8)));
+
 export function bezier(a, c, b, t) {
   const u = 1 - t;
   return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };

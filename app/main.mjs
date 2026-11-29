@@ -7,6 +7,7 @@ import { morph } from './motion.mjs';
 import { icon } from './icons.mjs';
 import { mountQuestionnaire } from './questionnaire.mjs';
 import { mountResultPanel } from './result-panel.mjs';
+import { fillPoint } from './card-point.mjs';
 import { playCalculating, showResult } from './scene.mjs';
 import { mountCompare, renderBadge, store as compareStore } from './compare.mjs';
 import { API_BASE } from '../config.mjs';
@@ -220,10 +221,10 @@ app.screens.result = async (state = app.state) => {
     await tilesReady(view.map);
   }
   const request = { point: pick.lngLat, building: pick.building ? { osm: pick.building.osm, unom: pick.building.unom ?? null } : null, params: state.params };
-  const hints = { roads: view ? view.roadsNear(pick.lngLat, 800) : [], address: pick.building?.address ?? (pick.street ? `${pick.street}, рядом` : null), kind: pick.building?.kind ?? 'unknown', startedAt };
+  const hints = { roads: view ? view.roadsNear(pick.lngLat, 800) : [], address: pick.building?.address ?? pick.address ?? (pick.street ? `${pick.street}, рядом` : null), kind: pick.building?.kind ?? 'unknown', startedAt };
   let card;
   try {
-    card = await client.card(request, hints);
+    card = fillPoint(await client.card(request, hints), pick);
   } catch (error) {
     calc?.stop();
     body.classList.remove('is-night');
@@ -304,7 +305,7 @@ app.screens.compare = async () => {
   mountCompare(sheet, {
     onOpen: (card) => {
       app.pick = { lngLat: { lat: card.point.lat, lon: card.point.lon },
-        building: card.point.building ? { ...card.point.building, address: card.point.address } : null, street: null };
+        building: card.point.building ? { ...card.point.building, address: card.point.address } : null, street: null, address: card.point.address };
       app.screens.result({ screen: 'result', point: app.pick.lngLat, building: app.pick.building, params: card.params });
     },
     onBack: () => (app.lastResult ? app.screens.result(app.lastResult) : goHome()),

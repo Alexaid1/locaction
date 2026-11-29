@@ -1,5 +1,5 @@
 // «Дым» потоков и линии влияния на холсте поверх карты. Иллюстрация, не замер.
-import { buildPaths, spawnWeights, positionAt, particleBudget, bezier } from './smoke-math.mjs';
+import { buildPaths, spawnWeights, positionAt, particleBudget, slowerBudget, bezier } from './smoke-math.mjs';
 
 const TRAIL = 7;
 const SPEED_SCALE = 12;
@@ -141,7 +141,7 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (dt > 1 / 38) { slow++; if (slow > 30) { budget = Math.max(40, Math.round(budget * 0.8)); slow = 0; } } else slow = Math.max(0, slow - 1);
+    if (dt > 1 / 38) { slow++; if (slow > 30) { budget = slowerBudget(budget); slow = 0; } } else slow = Math.max(0, slow - 1);
 
     if (blendStart) {
       const t = Math.min(1, (now - blendStart) / 600);

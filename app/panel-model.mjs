@@ -57,6 +57,8 @@ function flowsModel(card) {
   };
 }
 
+// Сервер может назвать зону прямо в подписи («Конкуренты, 5 минут пешком») - второй раз её не пишем.
+const zoneOf = (i) => (/минут/.test(i.label) ? '' : ZONE_LABEL[i.zone] ?? '');
 const hasData = (i) => Boolean(i.text) || (i.value !== null && i.value !== undefined);
 
 function footnoteOf(card, method) {
@@ -81,7 +83,7 @@ export function panelModel(card) {
     forecast: forecastModel(card.forecast),
     flows: flowsModel(card),
     rows: card.place.indicators.map((i) => ({
-      id: i.id, icon: i.icon, label: i.label, value: indicatorValue(i), zone: ZONE_LABEL[i.zone] ?? '',
+      id: i.id, icon: i.icon, label: i.label, value: indicatorValue(i), zone: zoneOf(i),
       bar: i.percentile_city === null ? null : i.percentile_city / 100, effect: i.effect, kinds: kindsFor(i.id),
       share: hasData(i) ? shareBelowText(i.share_below_city) : null, note: hasData(i) ? null : i.note ?? null,
     })),

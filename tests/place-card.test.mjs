@@ -2,17 +2,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { panelModel, kindsFor } from '../app/panel-model.mjs';
 import { compareModel } from '../app/compare-model.mjs';
 import { indicatorValue, shareBelowText } from '../app/format.mjs';
 import { toneOf } from '../app/poi-model.mjs';
+import { fillPoint } from '../app/card-point.mjs';
 import { ICONS } from '../app/icons.mjs';
 import { assertValid, example } from './contract.mjs';
 
+// Настоящие карточки сборщика (Дубравная, 36 и 40к2), без правок.
 const place = () => example('card-place.json');
+const zeroes = () => JSON.parse(readFileSync('tests/fixtures/place-dubravnaya-40k2.json', 'utf8'));
+const set = (card, id, patch) => { Object.assign(card.place.indicators.find((i) => i.id === id), patch); return card; };
 const dir = mkdtempSync(join(tmpdir(), 'locaction-place-'));
 function rejected(card) {
   const file = join(dir, 'bad.json');
@@ -78,8 +82,10 @@ test('demo cards keep score, pending forecast, flows and their footnote', () => 
 });
 
 test('rows show text instead of number, note when there is no data, share without judgement', () => {
-  const rows = Object.fromEntries(panelModel(place()).rows.map((r) => [r.id, r]));
-  const src = Object.fromEntries(place().place.indicators.map((i) => [i.id, i]));
+  const note = 'Нет проверенного источника по этому району';
+  const card = set(place(), 'university_10min', { value: null, share_below_city: null, note });
+  const rows = Object.fromEntries(panelModel(card).rows.map((r) => [r.id, r]));
+  const src = Object.fromEntries(card.place.indicators.map((i) => [i.id, i]));
   assert.equal(rows.street_class.value, src.street_class.text);
   assert.equal(rows.street_class.note, null);
   assert.equal(rows.university_10min.value, 'нет данных');
@@ -97,8 +103,8 @@ test('share text never overstates and handles the edges', () => {
   assert.equal(shareBelowText(68.9), 'больше, чем у 68% мест Москвы');
   assert.equal(shareBelowText(99.97), 'больше, чем у 99% мест Москвы');
   assert.equal(shareBelowText(28.999999999999), 'больше, чем у 29% мест Москвы');
-  for (const v of [0, 0.4]) assert.equal(shareBelowText(v), 'больше, чем менее чем у 1% мест Москвы');
-  for (const v of [null, undefined]) assert.equal(shareBelowText(v), null);
+  assert.equal(shareBelowText(0.4), 'меньше почти ни у одного места Москвы');
+  for (const v of [0, null, undefined]) assert.equal(shareBelowText(v), null);
 });
 
 test('indicators without the new fields still format (cards saved earlier)', () => {
@@ -110,10 +116,43 @@ test('indicators without the new fields still format (cards saved earlier)', () 
   }
 });
 
-test('zero is data, not a gap', () => {
+test('zero is data, and nothing is claimed about places with less than zero', () => {
+  const rows = panelModel(zeroes()).rows.filter((r) => ['competitors_5min', 'university_10min'].includes(r.id));
+  assert.deepEqual(rows.map((r) => [r.value, r.share, r.note]), [['0', null, null], ['0', null, null]]);
+});
+
+test('the zone is not repeated when the label already says it', () => {
+  const rows = Object.fromEntries(panelModel(place()).rows.map((r) => [r.id, r]));
+  assert.equal(rows.competitors_5min.label, 'Конкуренты, 5 минут пешком');
+  assert.equal(rows.competitors_5min.zone, '');
+  assert.equal(rows.residents_10min.zone, '');
+  assert.equal(rows.retail_5min.zone, '5 мин пешком');
+  assert.equal(rows.offices_10min.zone, '10 мин пешком');
+});
+
+test('address and building come from the search when the server does not know them', () => {
+  const pick = { lngLat: { lat: 1, lon: 2 }, street: null,
+    building: { osm: 'way/31543627', unom: null, address: 'Дубравная улица, 36', kind: 'residential', footprint: 3131 } };
   const card = place();
-  Object.assign(card.place.indicators.find((i) => i.id === 'competitors_5min'), { value: 0, share_below_city: 0, note: null });
-  assert.equal(panelModel(card).rows.find((r) => r.id === 'competitors_5min').value, '0');
+  const filled = fillPoint(card, pick);
+  assert.equal(panelModel(filled).title, 'Дубравная улица, 36');
+  assert.deepEqual(filled.point.building, { osm: 'way/31543627', unom: null, kind: 'residential', levels: null, year: null });
+  assert.equal(filled.point.lat, card.point.lat);
+  assert.equal(card.point.address, null, 'исходная карточка не меняется');
+  assertValid('card', filled);
+});
+
+test('what the server knows is never overwritten', () => {
+  const card = example('card-validated.json');
+  const other = { lngLat: { lat: 1, lon: 2 }, street: 'Другая улица', building: { osm: 'way/1', unom: null, address: 'Другая улица, 1', kind: 'other', footprint: null } };
+  assert.deepEqual(fillPoint(card, other).point, card.point);
+});
+
+test('a point without a building keeps the street, and nothing at all stays honest', () => {
+  assert.equal(fillPoint(place(), { lngLat: {}, street: 'Митинская улица', building: null }).point.address, 'Митинская улица, рядом');
+  const bare = fillPoint(place(), { lngLat: {}, street: null, building: null });
+  assert.equal(panelModel(bare).title, 'Точка на карте');
+  assert.equal(bare.point.building, null);
 });
 
 test('kindsFor knows every new id', () => {
@@ -154,8 +193,9 @@ test('street icon exists', () => assert.ok(ICONS.includes('street')));
 test('contract examples name the real building, not an invented one', () => {
   for (const name of ['card-validated.json', 'card-not-validated.json', 'card-place.json']) {
     const { point } = example(name);
+    assert.ok(Math.abs(point.lat - 55.8455882) < 1e-4 && Math.abs(point.lon - 37.3556392) < 1e-4, name);
+    if (name === 'card-place.json') continue; // сервер здания не знает
     assert.equal(point.building.osm, 'way/31543627', name);
     assert.equal(point.building.unom, '51504', name);
-    assert.ok(Math.abs(point.lat - 55.8455882) < 1e-4 && Math.abs(point.lon - 37.3556392) < 1e-4, name);
   }
 });

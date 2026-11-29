@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPaths, spawnWeights, positionAt, particleBudget, bezier } from '../app/smoke-math.mjs';
+import { buildPaths, spawnWeights, positionAt, particleBudget, slowerBudget, bezier } from '../app/smoke-math.mjs';
 import { example } from './contract.mjs';
 
 const segments = example('card-validated.json').flows.segments;
@@ -42,4 +42,12 @@ test('particle budget grows with intensity and is capped', () => {
 test('bezier endpoints', () => {
   assert.deepEqual(bezier({ x: 0, y: 0 }, { x: 5, y: -10 }, { x: 10, y: 0 }, 0), { x: 0, y: 0 });
   assert.deepEqual(bezier({ x: 0, y: 0 }, { x: 5, y: -10 }, { x: 10, y: 0 }, 1), { x: 10, y: 0 });
+});
+
+test('slowing down never adds particles: a card without flows keeps zero', () => {
+  assert.equal(slowerBudget(0), 0);
+  assert.equal(slowerBudget(32), 32);
+  assert.equal(slowerBudget(40), 40);
+  assert.equal(slowerBudget(45), 40);
+  assert.equal(slowerBudget(500), 400);
 });
