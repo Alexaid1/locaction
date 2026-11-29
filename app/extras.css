@@ -39,6 +39,7 @@ body[data-screen="compare"] .sheet {
 .cmp-card li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: .88rem; }
 .cmp-card li .ic { color: var(--leaf); }
 .cmp-card li[data-effect="minus"] .ic, .cmp-card li[data-effect="minus"] strong { color: var(--minus-ink); }
+.cmp-card li[data-effect="neutral"] .ic { color: var(--muted); }
 .cmp-actions { display: flex; gap: 8px; margin-top: 4px; }
 .cmp-actions .button { flex: 1; min-height: 44px; }
 

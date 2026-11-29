@@ -10,6 +10,9 @@ export const KIND_INFO = {
   university: { label: 'Вузы', one: 'Вуз', limit: 4 },
   residential: { label: 'Жильё', one: 'Жилой дом', limit: 4 },
 };
+// Цвет типа в легенде - по самим объектам карточки: нейтральные не красим ни в «плюс», ни в «минус».
+export const toneOf = (points, kind) => points.find((p) => p.kind === kind)?.effect ?? 'neutral';
+
 const ORDER = Object.keys(KIND_INFO);
 const MERGE_M = 45;
 

@@ -28,9 +28,17 @@ const UNIT = {
   share: (v) => `${int.format(Math.round(v * 100))}%`,
 };
 
-export function indicatorValue({ value, unit }) {
+export function indicatorValue({ value, unit, text }) {
+  if (text) return text;
   if (value === null || value === undefined) return 'нет данных';
   return (UNIT[unit] ?? String)(value);
+}
+
+// «Больше, чем у N% мест Москвы» - описание, а не оценка. Округляем вниз, чтобы фраза всегда была верной.
+export function shareBelowText(share) {
+  if (share === null || share === undefined) return null;
+  const n = Math.floor(share + 1e-9);
+  return n < 1 ? 'больше, чем менее чем у 1% мест Москвы' : `больше, чем у ${n}% мест Москвы`;
 }
 
 export const ZONE_LABEL = {

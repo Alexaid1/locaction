@@ -5,7 +5,7 @@ import { reducedMotion } from './motion.mjs';
 import { distance } from './format.mjs';
 import { kindsFor } from './panel-model.mjs';
 import { createSmoke } from './smoke.mjs';
-import { groupPoints, legendItems, KIND_INFO } from './poi-model.mjs';
+import { groupPoints, legendItems, toneOf, KIND_INFO } from './poi-model.mjs';
 
 const NIGHT = {
   paper: { 'background-color': '#0d1915' },
@@ -136,9 +136,9 @@ export function showResult(view, card, { padding } = {}) {
   legend.setAttribute('role', 'group');
   legend.setAttribute('aria-label', 'Объекты на карте');
   legend.innerHTML = legendItems(points).map((item) => `
-    <button type="button" class="poi-chip" data-kind="${item.kind}" data-effect="${item.kind === 'competitor' ? 'minus' : 'plus'}" aria-pressed="true">
+    <button type="button" class="poi-chip" data-kind="${item.kind}" data-effect="${toneOf(points, item.kind)}" aria-pressed="true">
       ${icon(item.kind, 16)}<span>${item.label}</span><b>${item.count}</b></button>`).join('');
-  document.querySelector('#map-shell').append(legend);
+  if (points.length) document.querySelector('#map-shell').append(legend);
   const applyHidden = () => {
     for (const { marker, point: p } of markers) marker.getElement().hidden = hidden.has(p.kind);
     if (map.getLayer('poi-rest')) map.setFilter('poi-rest', ['!', ['in', ['get', 'kind'], ['literal', [...hidden]]]]);
@@ -156,7 +156,7 @@ export function showResult(view, card, { padding } = {}) {
   map.addSource('poi-rest', { type: 'geojson', data: { type: 'FeatureCollection', features: [...rest, ...shown.slice(MAX_MARKERS)].map((p) => ({
     type: 'Feature', properties: { effect: p.effect, kind: p.kind }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) } });
   map.addLayer({ id: 'poi-rest', type: 'circle', source: 'poi-rest', paint: {
-    'circle-radius': 3, 'circle-color': ['match', ['get', 'effect'], 'minus', '#e0795b', '#7fd6ab'], 'circle-opacity': 0.8,
+    'circle-radius': 3, 'circle-color': ['match', ['get', 'effect'], 'minus', '#e0795b', 'plus', '#7fd6ab', '#cfd8d2'], 'circle-opacity': 0.8,
     'circle-stroke-color': '#0d1915', 'circle-stroke-width': 1 } });
 
   const smoke = createSmoke(map, document.querySelector('#smoke'), {

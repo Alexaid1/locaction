@@ -1,0 +1,263 @@
+{
+  "schema": "locaction.card/1",
+  "card_id": "c_20261129_place1",
+  "created_at": "2026-11-29T12:00:00+03:00",
+  "point": {
+    "lat": 55.845588,
+    "lon": 37.355639,
+    "address": "Дубравная улица, 36",
+    "building": {
+      "osm": "way/31543627",
+      "unom": "51504",
+      "kind": "residential",
+      "levels": null,
+      "year": null
+    },
+    "district": "Митино",
+    "adm_area": "СЗАО"
+  },
+  "params": {
+    "schema": "locaction.params/1",
+    "category_id": "food.coffee",
+    "format": "takeaway",
+    "avg_check_rub": 350,
+    "hours": {
+      "open": "07:00",
+      "close": "21:00",
+      "days": "daily"
+    },
+    "audience": [
+      "commuters",
+      "residents"
+    ],
+    "area_m2": null,
+    "ownership": null,
+    "source": "text",
+    "raw_text": "Кофейня навынос, чек около 350, с 7 до 21 без выходных, люди у метро и жители",
+    "missing": [
+      "area_m2",
+      "ownership"
+    ]
+  },
+  "engine": {
+    "kind": "place_v1",
+    "version": "example",
+    "features_version": null,
+    "data_as_of": "2026-11-23"
+  },
+  "place": {
+    "score": null,
+    "indicators": [
+      {
+        "id": "metro_walk_m",
+        "label": "Пешком до метро",
+        "value": 480,
+        "unit": "m",
+        "zone": "point",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "metro",
+        "share_below_city": 41.2,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "competitors_5min",
+        "label": "Конкуренты",
+        "value": 3,
+        "unit": "count",
+        "zone": "walk5",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "competitor",
+        "share_below_city": 68.9,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "competitors_10min",
+        "label": "Конкуренты",
+        "value": 9,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "competitor",
+        "share_below_city": 72.4,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "retail_5min",
+        "label": "Магазины и услуги",
+        "value": 27,
+        "unit": "count",
+        "zone": "walk5",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "building",
+        "share_below_city": 63.0,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "residents_5min",
+        "label": "Жители",
+        "value": 4200,
+        "unit": "people",
+        "zone": "walk5",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "residents",
+        "share_below_city": 77.5,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "residents_10min",
+        "label": "Жители",
+        "value": 15800,
+        "unit": "people",
+        "zone": "walk10",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "residents",
+        "share_below_city": 80.1,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "offices_10min",
+        "label": "Офисы",
+        "value": 11,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "office",
+        "share_below_city": 58.3,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "anchors_10min",
+        "label": "Объекты притяжения",
+        "value": 7,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "anchor",
+        "share_below_city": 61.7,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "university_10min",
+        "label": "Вузы и колледжи",
+        "value": null,
+        "unit": "count",
+        "zone": "walk10",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "university",
+        "share_below_city": null,
+        "text": null,
+        "note": "Нет проверенного источника по этому району"
+      },
+      {
+        "id": "stops_5min",
+        "label": "Остановки",
+        "value": 4,
+        "unit": "count",
+        "zone": "walk5",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "stop",
+        "share_below_city": 55.0,
+        "text": null,
+        "note": null
+      },
+      {
+        "id": "street_class",
+        "label": "Улица",
+        "value": null,
+        "unit": "text",
+        "zone": "point",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "street",
+        "share_below_city": null,
+        "text": "местная улица",
+        "note": null
+      },
+      {
+        "id": "street_dist_m",
+        "label": "До проезжей части",
+        "value": 20,
+        "unit": "m",
+        "zone": "point",
+        "percentile_city": null,
+        "effect": "neutral",
+        "weight": null,
+        "icon": "street",
+        "share_below_city": 34.6,
+        "text": null,
+        "note": null
+      }
+    ]
+  },
+  "forecast": {
+    "status": "unavailable",
+    "horizon_months": 12,
+    "probability": null,
+    "interval": null,
+    "baseline": null,
+    "quality": null,
+    "drivers": [],
+    "message": null
+  },
+  "flows": {
+    "status": "unavailable",
+    "label": "оценка по окружению, не замер",
+    "unit": "people_per_hour",
+    "periods": [],
+    "segments": null
+  },
+  "map": {
+    "radius_m": 800,
+    "points": []
+  },
+  "field_checks": [
+    "Посчитайте прохожих у входа утром и вечером в будни",
+    "Пройдите от метро до двери: переходы, видимость вывески",
+    "Уточните аренду, мощность, воду и условия для вывески"
+  ],
+  "limits": [
+    "Пример для проверки контракта: числа показателей условные, не расчёт",
+    "Показатели описывают место на сегодня и не говорят, хорошо это или плохо"
+  ],
+  "sources": [
+    {
+      "id": "osm",
+      "name": "OpenStreetMap",
+      "as_of": "2026-11-23",
+      "license": "ODbL"
+    }
+  ],
+  "explain": {
+    "available": false,
+    "price_rub": null
+  }
+}

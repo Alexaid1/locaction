@@ -77,6 +77,10 @@ body[data-screen="result"] .sheet {
 .row-icon { grid-row: span 2; display: grid; place-items: center; color: var(--leaf); }
 .row[data-effect="minus"] .row-icon { color: var(--minus-ink); }
 .row[data-effect="neutral"] .row-icon { color: var(--muted); }
+.row[data-effect="neutral"] .row-value { color: var(--ink); }
+.row-more { grid-column: 2 / 4; color: var(--muted); font-size: .84rem; line-height: 1.35; }
+.rp-top-single { grid-template-columns: minmax(0, 1fr); }
+.rp-credit a { color: inherit; }
 .row-label { font-weight: 600; font-size: .92rem; }
 .row-label small { margin-left: 6px; color: var(--muted); font-weight: 500; font-size: .84rem; }
 .row-value { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
@@ -139,6 +143,9 @@ body[data-screen="result"] .sheet {
 }
 .poi-chip .ic { color: var(--mint); }
 .poi-chip[data-effect="minus"] .ic { color: var(--coral-soft); }
+.poi-chip[data-effect="neutral"] .ic { color: var(--night-muted); }
+.poi[data-effect="neutral"] .poi-dot { background: var(--night-bg); color: var(--night-ink); }
+.poi[data-effect="neutral"]:not(.is-hot) .poi-dot { box-shadow: 0 0 0 2px var(--night-line-2); }
 .poi-chip b { color: var(--night-muted); font-weight: 600; }
 .poi-chip[aria-pressed="false"] { opacity: .45; }
 .poi-chip[aria-pressed="false"] span { text-decoration: line-through; }

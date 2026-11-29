@@ -41,6 +41,7 @@ const P = {
   residents: '<path d="M3 21V10l9-6 9 6v11z"/><path d="M9 21v-6h6v6"/>',
   history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
   building: '<rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  street: '<path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/>',
   flow: '<path d="M3 8c4 0 4 3 8 3s4-3 8-3"/><path d="M3 14c4 0 4 3 8 3s4-3 8-3"/><path d="m17 6 2 2-2 2M17 12l2 2-2 2"/>',
   // интерфейс
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',

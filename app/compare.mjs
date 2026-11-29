@@ -30,8 +30,8 @@ export function mountCompare(root, { onOpen, onBack }) {
             <article class="cmp-card" style="--i:${i}">
               <h3>${esc(r.address)}</h3>
               <p class="meta">${esc(categoryById.get(r.category)?.label ?? '')}</p>
-              <div class="cmp-score" style="--v:${r.score ?? 0}"><strong>${r.score ?? '-'}</strong><span>оценка</span></div>
-              <p class="cmp-fc">${icon('clock', 16)}${r.forecast === null ? 'Прогноз пока недоступен' : `Проработает год: <strong>${r.forecast}%</strong>`}</p>
+              ${r.score === null ? '' : `<div class="cmp-score" style="--v:${r.score}"><strong>${r.score}</strong><span>оценка</span></div>`}
+              ${!r.showForecast ? '' : `<p class="cmp-fc">${icon('clock', 16)}${r.forecast === null ? 'Прогноз пока недоступен' : `Проработает год: <strong>${r.forecast}%</strong>`}</p>`}
               <ul>${r.top.map((t) => `<li data-effect="${t.effect}">${icon(t.icon, 16)}<span>${esc(t.label)}</span><strong>${esc(t.value)}</strong></li>`).join('')}</ul>
               <div class="cmp-actions">
                 <button type="button" class="button secondary" data-open="${r.card_id}">${icon('arrow', 18)}<span>Открыть</span></button>

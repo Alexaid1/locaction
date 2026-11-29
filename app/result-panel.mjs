@@ -7,6 +7,7 @@ const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&am
 const RING = 2 * Math.PI * 52;
 
 function forecastHtml(f) {
+  if (!f) return '';
   if (f.kind === 'validated') {
     return `
       <div class="fc">
@@ -38,18 +39,18 @@ export function mountResultPanel(root, card, handlers) {
         <h2 class="rp-title">${esc(m.title)}</h2>
         <p class="meta">${esc(m.subtitle)}</p>
       </header>
-      <section class="rp-top">
-        <div class="score" role="img" aria-label="Оценка места ${m.score?.value ?? 'нет'} из 100">
+      ${!m.score && !m.forecast ? '' : `<section class="rp-top ${m.score ? '' : 'rp-top-single'}">
+        ${!m.score ? '' : `<div class="score" role="img" aria-label="Оценка места ${m.score.value} из 100">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle class="score-track" cx="60" cy="60" r="52"/>
             <circle class="score-fill" cx="60" cy="60" r="52" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/>
           </svg>
-          <p class="score-num"><strong data-count="${Math.round(m.score?.value ?? 0)}">0</strong><span>из 100</span></p>
+          <p class="score-num"><strong data-count="${Math.round(m.score.value)}">0</strong><span>из 100</span></p>
           <p class="score-label">Оценка места</p>
-        </div>
+        </div>`}
         ${forecastHtml(m.forecast)}
-      </section>
-      <section class="rp-flows">
+      </section>`}
+      ${!m.flows ? '' : `<section class="rp-flows">
         <div class="rp-h">
           <h3>${icon('flow', 18)}Поток мимо</h3>
           <span class="tag-estimate">${esc(m.flows.label)}</span>
@@ -63,7 +64,7 @@ export function mountResultPanel(root, card, handlers) {
         </div>
         <p class="fc-note">Полоска - поток у точки по сравнению с улицами рядом. Время суток меняет «дым» на карте.</p>
         ${m.flows.numbers ? `<p class="fc-note">${esc(m.flows.numbers)}</p>` : ''}
-      </section>
+      </section>`}
       <section class="rp-rows">
         <h3>${icon('pin', 18)}Что вокруг</h3>
         <ul>
@@ -72,15 +73,17 @@ export function mountResultPanel(root, card, handlers) {
               <span class="row-icon">${icon(r.icon, 20)}</span>
               <span class="row-label">${esc(r.label)}${r.zone ? `<small>${esc(r.zone)}</small>` : ''}</span>
               <span class="row-value">${esc(r.value)}</span>
+              ${r.share || r.note ? `<span class="row-more">${esc(r.share ?? r.note)}</span>` : ''}
               ${r.bar === null ? '' : `<span class="row-bar" title="Лучше, чем у ${Math.round(r.bar * 100)}% точек Москвы"><span style="--w:${Math.round(r.bar * 100)}%"></span></span>`}
             </li>`).join('')}
         </ul>
-        <p class="fc-note">Красное мешает, зелёное помогает. Расчёт: ${esc(m.method)}.</p>
+        <p class="fc-note">${esc(m.footnote)}</p>
+        <p class="fc-note rp-credit"><a href="https://www.openstreetmap.org/copyright">© участники OpenStreetMap</a></p>
       </section>
       <section class="rp-explain" hidden></section>
       <footer class="rp-actions">
-        <button type="button" class="button primary" data-action="explain">${icon('ai', 20)}<span>Разбор от ИИ</span></button>
-        <button type="button" class="button secondary" data-action="add-compare" title="Добавить к сравнению">${icon('compare', 20)}<span>Сравнить</span></button>
+        ${m.explain ? `<button type="button" class="button primary" data-action="explain">${icon('ai', 20)}<span>Разбор от ИИ</span></button>` : ''}
+        <button type="button" class="button ${m.explain ? 'secondary' : 'primary'}" data-action="add-compare" title="Добавить к сравнению">${icon('compare', 20)}<span>Сравнить</span></button>
         <button type="button" class="icon-button" data-action="print" aria-label="Сохранить PDF" title="Сохранить PDF">${icon('print', 20)}</button>
         <button type="button" class="icon-button" data-action="new-point" aria-label="Выбрать другую точку" title="Выбрать другую точку">${icon('pin', 20)}</button>
       </footer>
@@ -90,7 +93,7 @@ export function mountResultPanel(root, card, handlers) {
   const fill = root.querySelector('.score-fill');
   animate(900, (t) => {
     const e = 1 - (1 - t) ** 3;
-    fill.setAttribute('stroke-dashoffset', String(RING * (1 - (m.score?.ring ?? 0) * e)));
+    fill?.setAttribute('stroke-dashoffset', String(RING * (1 - m.score.ring * e)));
     root.querySelectorAll('[data-count]').forEach((el) => { el.textContent = String(Math.round(Number(el.dataset.count) * e)); });
   });
 

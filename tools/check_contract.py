@@ -47,6 +47,31 @@ def card_rules(card: dict) -> list[str]:
         out.append('params.category_id: для карточки категория обязательна')
     ids = {i['id'] for i in card.get('place', {}).get('indicators', [])}
     out += [f'forecast.drivers: нет показателя {d["indicator_id"]}' for d in forecast.get('drivers', []) if d['indicator_id'] not in ids]
+    for i in card.get('place', {}).get('indicators', []):
+        if i.get('text') is not None and (i.get('unit') != 'text' or i.get('value') is not None):
+            out.append(f'{i["id"]}: text задаётся только при unit = text и value = null')
+        if i.get('value') is None and i.get('text') is None and i.get('share_below_city') is not None:
+            out.append(f'{i["id"]}: share_below_city без значения')
+    if card.get('engine', {}).get('kind') == 'place_v1':
+        out += neutral_rules(card)
+    return out
+
+
+def neutral_rules(card: dict) -> list[str]:
+    """place_v1 описывает место и ничего не оценивает (решение владельца 29.11.2026)."""
+    out = []
+    if card['place'].get('score') is not None:
+        out.append('place.score: в place_v1 балла нет')
+    if card['forecast'].get('status') != 'unavailable':
+        out.append('forecast.status: в place_v1 только unavailable')
+    for i in card['place'].get('indicators', []):
+        if i.get('effect') != 'neutral':
+            out.append(f'{i["id"]}: effect в place_v1 только neutral')
+        for field in ('weight', 'percentile_city'):
+            if i.get(field) is not None:
+                out.append(f'{i["id"]}: {field} в place_v1 только null')
+    out += [f'map.points: {p["id"]} - effect в place_v1 только neutral'
+            for p in card.get('map', {}).get('points', []) if p.get('effect') != 'neutral']
     return out
 
 
@@ -84,7 +109,7 @@ def main(argv: list[str]) -> int:
         checks = [(argv[0], Path(argv[1]))]
     else:
         ex = ROOT / 'examples'
-        checks = [('card', ex / 'card-validated.json'), ('card', ex / 'card-not-validated.json'),
+        checks = [('card', ex / 'card-validated.json'), ('card', ex / 'card-not-validated.json'), ('card', ex / 'card-place.json'),
                   ('parse', ex / 'parse-response.json'), ('explain', ex / 'explain-response.json')]
     failed = 0
     for kind, path in checks:

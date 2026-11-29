@@ -2,7 +2,7 @@
 import { categoryById } from '../api/stub/osm-categories.mjs';
 import { localIntensity } from '../api/stub/flows.mjs';
 import { FORMATS } from './form-model.mjs';
-import { formatInt, indicatorValue, ZONE_LABEL } from './format.mjs';
+import { formatInt, indicatorValue, shareBelowText, ZONE_LABEL } from './format.mjs';
 
 const pct = (share) => Math.round(share * 100);
 
@@ -25,7 +25,9 @@ export function kindsFor(indicatorId) {
   return KINDS.find(([pattern]) => pattern.test(indicatorId))?.[1] ?? [];
 }
 
+// unavailable - прогноза в этой карточке нет совсем, блок не показываем; not_validated - модель ещё проверяется.
 function forecastModel(forecast) {
+  if (forecast.status === 'unavailable') return null;
   if (forecast.status === 'validated' && forecast.probability !== null) {
     const base = forecast.baseline?.category ?? forecast.baseline?.city ?? null;
     return { kind: 'validated', pct: pct(forecast.probability), low: pct(forecast.interval?.low ?? forecast.probability),
@@ -36,6 +38,7 @@ function forecastModel(forecast) {
 
 function flowsModel(card) {
   const { flows } = card;
+  if (flows.status === 'unavailable') return null;
   let rel;
   let numbers = null;
   if (flows.status === 'estimate' && flows.periods.some((p) => p.value !== null)) {
@@ -54,23 +57,33 @@ function flowsModel(card) {
   };
 }
 
+const hasData = (i) => Boolean(i.text) || (i.value !== null && i.value !== undefined);
+
+function footnoteOf(card, method) {
+  if (card.engine.kind === 'place_v1') return 'Показатели описывают место на сегодня, без оценки, хорошо это или плохо.';
+  return `Красное мешает, зелёное помогает. Расчёт: ${method}.`;
+}
+
 export function panelModel(card) {
   const category = categoryById.get(card.params.category_id);
   const format = FORMATS.find(([id]) => id === card.params.format)?.[1];
   const banner = card.engine.version === 'preview-validated' ? 'Пример состояния: прогноз не настоящий'
     : card.engine.kind === 'stub' ? 'Примерные данные' : null;
   const score = card.place.score;
+  const method = score?.method === 'model_v1' ? 'модель LOCACTION' : 'демо-индекс v2';
   return {
     title: card.point.address ?? 'Точка на карте',
     subtitle: [category?.label, format?.toLowerCase()].filter(Boolean).join(', '),
     banner,
     score: score ? { value: score.value, ring: score.value / 100, percentile: score.percentile_city } : null,
-    method: score?.method === 'model_v1' ? 'модель LOCACTION' : 'демо-индекс v2',
+    footnote: footnoteOf(card, method),
+    explain: card.explain.available,
     forecast: forecastModel(card.forecast),
     flows: flowsModel(card),
     rows: card.place.indicators.map((i) => ({
       id: i.id, icon: i.icon, label: i.label, value: indicatorValue(i), zone: ZONE_LABEL[i.zone] ?? '',
       bar: i.percentile_city === null ? null : i.percentile_city / 100, effect: i.effect, kinds: kindsFor(i.id),
+      share: hasData(i) ? shareBelowText(i.share_below_city) : null, note: hasData(i) ? null : i.note ?? null,
     })),
   };
 }

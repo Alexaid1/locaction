@@ -34,15 +34,25 @@ export function compareStore(storage = safeStorage()) {
   };
 }
 
+// У нейтральной карточки весов нет: показываем одни и те же показатели, чтобы адреса сравнивались построчно.
+const PLACE_TOP = ['metro_walk_m', 'competitors_5min', 'residents_5min'];
+
+function topIndicators(card) {
+  const { indicators } = card.place;
+  if (card.engine.kind === 'place_v1') return PLACE_TOP.map((id) => indicators.find((i) => i.id === id)).filter(Boolean);
+  return [...indicators].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)).slice(0, 3);
+}
+
 export function compareModel(cards) {
   return cards.map((card) => {
-    const top = [...card.place.indicators].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)).slice(0, 3)
-      .map((i) => ({ label: i.label, value: indicatorValue(i), effect: i.effect, icon: i.icon }));
+    const top = topIndicators(card)
+      .map((i) => ({ id: i.id, label: i.label, value: indicatorValue(i), effect: i.effect, icon: i.icon }));
     return {
       card_id: card.card_id,
       address: card.point.address ?? 'Точка на карте',
       category: card.params.category_id,
       score: card.place.score ? Math.round(card.place.score.value) : null,
+      showForecast: card.forecast.status !== 'unavailable',
       forecast: card.forecast.status === 'validated' && card.forecast.probability !== null ? Math.round(card.forecast.probability * 100) : null,
       top,
     };

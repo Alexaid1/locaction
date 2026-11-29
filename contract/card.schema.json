@@ -42,7 +42,7 @@
       "additionalProperties": false,
       "required": ["kind", "version", "data_as_of"],
       "properties": {
-        "kind": { "enum": ["stub", "demo_index_v2", "model"], "description": "stub - заглушка с примерными числами; demo_index_v2 - временный расчёт по OSM; model - ML-модель." },
+        "kind": { "enum": ["stub", "demo_index_v2", "model", "place_v1"], "description": "stub - заглушка с примерными числами; demo_index_v2 - временный расчёт по OSM; model - ML-модель; place_v1 - показатели места по открытым данным, без балла и прогноза." },
         "version": { "type": "string" },
         "features_version": { "type": ["string", "null"], "description": "FEATURE_VERSION из commercial-history, например v1" },
         "data_as_of": { "type": "string", "format": "date" }
@@ -254,12 +254,15 @@
         "id": { "type": "string", "description": "Желательно имя признака из FEATURE_NAMES commercial-history (metro_dist_m, osm_same_400, pop_400...)" },
         "label": { "type": "string", "maxLength": 40, "description": "Короткая подпись: «До метро», «Конкуренты»" },
         "value": { "type": ["number", "boolean", "null"] },
-        "unit": { "enum": ["m", "count", "people", "m2", "year", "bool", "share"] },
+        "unit": { "enum": ["m", "count", "people", "m2", "year", "bool", "share", "text"] },
         "zone": { "enum": ["point", "r300", "r400", "r500", "r800", "walk5", "walk10"], "description": "Где считали: r400 - круг 400 м, walk5 - пешая зона 5 мин" },
         "percentile_city": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "Насколько показатель лучше, чем у точек Москвы, с учётом направления: 80 = лучше 80%" },
         "effect": { "enum": ["plus", "minus", "neutral"] },
         "weight": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Доля в оценке места или важность для модели" },
-        "icon": { "enum": ["metro", "stop", "competitor", "anchor", "office", "university", "residents", "history", "building", "flow"] }
+        "icon": { "enum": ["metro", "stop", "competitor", "anchor", "office", "university", "residents", "history", "building", "flow", "street"] },
+        "share_below_city": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "Доля мест Москвы, где число меньше, в процентах. Не оценка: больше не значит лучше" },
+        "text": { "type": ["string", "null"], "maxLength": 40, "description": "Текстовое значение вместо числа (класс улицы): unit = text, value = null" },
+        "note": { "type": ["string", "null"], "maxLength": 120, "description": "Почему нет данных" }
       }
     }
   }

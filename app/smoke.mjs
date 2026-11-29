@@ -8,6 +8,7 @@ const HUB = 30;
 const SMOKE = '255, 214, 150';
 const PLUS = '127, 214, 171';
 const MINUS = '232, 128, 96';
+const NEUTRAL = '207, 216, 210';
 
 export function createSmoke(map, canvas, { segments, points, center, reducedMotion }) {
   const ctx = canvas.getContext('2d');
@@ -84,7 +85,7 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
       const ctrl = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - lift };
       const tEnd = Math.max(0.2, 1 - (HUB * 1.25) / len);
       const end = bezier(a, ctrl, c, tEnd);
-      const color = line.effect === 'minus' ? MINUS : PLUS;
+      const color = line.effect === 'minus' ? MINUS : line.effect === 'plus' ? PLUS : NEUTRAL;
       const hot = hotKinds.length === 0 || hotKinds.includes(line.kind);
       const base = hotKinds.length === 0 ? 0.4 : hot ? 0.85 : 0.06;
       const g = ctx.createLinearGradient(a.x, a.y, end.x, end.y);
