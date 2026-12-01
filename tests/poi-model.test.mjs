@@ -53,3 +53,9 @@ test('150 neutral objects without names keep the map readable', () => {
   assert.equal(shown.reduce((n, p) => n + p.count, 0) + rest.length, 150);
   assert.equal(legendItems(pts).reduce((n, i) => n + i.count, 0), 150);
 });
+
+test('place cards show no counts in the legend: the server caps markers per kind', () => {
+  const pts = [at(0, 'office', 'neutral'), at(500, 'metro', 'neutral')];
+  assert.deepEqual(legendItems(pts, { counts: false }).map((i) => i.count), [null, null]);
+  assert.deepEqual(legendItems(pts).map((i) => i.count), [1, 1]);
+});

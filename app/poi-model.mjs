@@ -39,8 +39,9 @@ export function groupPoints(points) {
   return { shown, rest };
 }
 
-export function legendItems(points) {
+// counts: false - сервер шлёт не больше N меток каждого типа, их число не равно числу объектов в списке показателей.
+export function legendItems(points, { counts: withCounts = true } = {}) {
   const counts = {};
   for (const p of points) counts[p.kind] = (counts[p.kind] ?? 0) + 1;
-  return ORDER.filter((kind) => counts[kind]).map((kind) => ({ kind, label: KIND_INFO[kind].label, count: counts[kind] }));
+  return ORDER.filter((kind) => counts[kind]).map((kind) => ({ kind, label: KIND_INFO[kind].label, count: withCounts ? counts[kind] : null }));
 }

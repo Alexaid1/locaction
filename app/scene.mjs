@@ -135,9 +135,9 @@ export function showResult(view, card, { padding } = {}) {
   legend.className = 'poi-legend';
   legend.setAttribute('role', 'group');
   legend.setAttribute('aria-label', 'Объекты на карте');
-  legend.innerHTML = legendItems(points).map((item) => `
+  legend.innerHTML = legendItems(points, { counts: card.engine.kind !== 'place_v1' }).map((item) => `
     <button type="button" class="poi-chip" data-kind="${item.kind}" data-effect="${toneOf(points, item.kind)}" aria-pressed="true">
-      ${icon(item.kind, 16)}<span>${item.label}</span><b>${item.count}</b></button>`).join('');
+      ${icon(item.kind, 16)}<span>${item.label}</span>${item.count === null ? '' : `<b>${item.count}</b>`}</button>`).join('');
   if (points.length) document.querySelector('#map-shell').append(legend);
   const applyHidden = () => {
     for (const { marker, point: p } of markers) marker.getElement().hidden = hidden.has(p.kind);
