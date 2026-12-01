@@ -1,5 +1,5 @@
 // Единственная граница интерфейса с сервером расчёта. Контракт: contract/README.md.
-import { API_BASE } from '../config.mjs';
+import { API_BASE, CARD_BASE } from '../config.mjs';
 import { unknownNumbers } from './numbers.mjs';
 import { ApiError } from './errors.mjs';
 
@@ -11,19 +11,10 @@ const MESSAGES = {
   llm_failed: 'Разбор сейчас недоступен.',
 };
 
-export function createClient(base, fetchImpl = (...args) => fetch(...args), { timeoutMs = 20000 } = {}) {
-  if (base === 'stub') {
-    let stub;
-    const load = () => (stub ??= import('./stub/index.mjs'));
-    return {
-      parse: async (text) => (await load()).parse(text),
-      card: async (request, hints) => (await load()).card(request, hints),
-      explain: async (card) => (await load()).explain(card),
-    };
-  }
-
+// Запрос к серверу расчёта: одна обработка ошибок и тайм-аута для всех адресов.
+function poster(base, fetchImpl, timeoutMs) {
   const root = base.replace(/\/+$/, '');
-  async function post(path, body) {
+  return async function post(path, body) {
     let response;
     let data;
     const controller = new AbortController();
@@ -48,18 +39,36 @@ export function createClient(base, fetchImpl = (...args) => fetch(...args), { ti
     }
     if (!data) throw new ApiError('internal', MESSAGES.internal);
     return data;
-  }
-
-  return {
-    parse: (text) => post('/v1/parse', { text }),
-    card: (request) => post('/v1/card', request),
-    async explain(card) {
-      const result = await post('/v1/explain', { card_id: card.card_id });
-      if (unknownNumbers(result, card).length) throw new ApiError('llm_failed', MESSAGES.llm_failed);
-      return result;
-    },
   };
 }
 
-const client = createClient(API_BASE);
+// base - сервер или 'stub'; cardBase - отдельный адрес только для карточки (null - её считает base).
+export function createClient(base, fetchImpl = (...args) => fetch(...args), { timeoutMs = 20000, cardBase = null } = {}) {
+  let own;
+  if (base === 'stub') {
+    let stub;
+    const load = () => (stub ??= import('./stub/index.mjs'));
+    own = {
+      parse: async (text) => (await load()).parse(text),
+      card: async (request, hints) => (await load()).card(request, hints),
+      explain: async (card) => (await load()).explain(card),
+    };
+  } else {
+    const post = poster(base, fetchImpl, timeoutMs);
+    own = {
+      parse: (text) => post('/v1/parse', { text }),
+      card: (request) => post('/v1/card', request),
+      async explain(card) {
+        const result = await post('/v1/explain', { card_id: card.card_id });
+        if (unknownNumbers(result, card).length) throw new ApiError('llm_failed', MESSAGES.llm_failed);
+        return result;
+      },
+    };
+  }
+  if (cardBase === null) return own;
+  const post = poster(cardBase, fetchImpl, timeoutMs);
+  return { ...own, card: ({ point, building, params }) => post('/v1/card', { point, building, params }) };
+}
+
+const client = createClient(API_BASE, undefined, { cardBase: CARD_BASE });
 export const { parse, card, explain } = client;

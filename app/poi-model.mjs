@@ -13,15 +13,19 @@ export const KIND_INFO = {
 // Цвет типа в легенде - по самим объектам карточки: нейтральные не красим ни в «плюс», ни в «минус».
 export const toneOf = (points, kind) => points.find((p) => p.kind === kind)?.effect ?? 'neutral';
 
+// Объекты в самом здании: по прямой, а не по distance_m - у сервера это путь пешком.
+export const outsideBuilding = (points, center, radius = 30) =>
+  points.filter((p) => haversine(center.lon, center.lat, p.lon, p.lat) >= radius);
+
 const ORDER = Object.keys(KIND_INFO);
 const MERGE_M = 45;
 
-// points уже отсортированы по силе влияния (так их отдаёт карточка).
+// Метки достаются ближайшим объектам; в каком порядке их прислал сервер, неважно.
 export function groupPoints(points) {
   const shown = [];
   const rest = [];
   const perKind = {};
-  for (const p of points) {
+  for (const p of [...points].sort((a, b) => b.strength - a.strength)) {
     const near = shown.find((s) => s.kind === p.kind && haversine(s.lon, s.lat, p.lon, p.lat) <= MERGE_M);
     if (near) { near.count += 1; continue; }
     const limit = KIND_INFO[p.kind]?.limit ?? 4;

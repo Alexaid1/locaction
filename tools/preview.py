@@ -21,6 +21,11 @@ def compressed_file(path, modified):
     return gzip.compress(path.read_bytes(), mtime=0)
 
 
+class PreviewServer(ThreadingHTTPServer):
+    # The page opens dozens of connections at once; the default backlog of 5 refuses some of them.
+    request_queue_size = 128
+
+
 class PreviewHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -107,7 +112,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8092)
     args = parser.parse_args()
-    with ThreadingHTTPServer(('127.0.0.1', args.port), PreviewHandler) as server:
+    with PreviewServer(('127.0.0.1', args.port), PreviewHandler) as server:
         print(f'http://127.0.0.1:{server.server_port}{PREFIX}', flush=True)
         try:
             server.serve_forever()

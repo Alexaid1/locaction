@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupPoints, legendItems } from '../app/poi-model.mjs';
+import { groupPoints, legendItems, outsideBuilding } from '../app/poi-model.mjs';
 
 const KY = 111320;
 const at = (n, kind, effect = 'plus', strength = 0.5, name = null) => ({
@@ -27,4 +27,29 @@ test('legend lists kinds present with counts, metro first', () => {
   const items = legendItems([at(0, 'office'), at(500, 'metro'), at(900, 'office'), at(10, 'competitor', 'minus')]);
   assert.deepEqual(items.map((i) => [i.kind, i.count]), [['metro', 1], ['competitor', 1], ['office', 2]]);
   assert.equal(items[1].label, 'Конкуренты');
+});
+
+test('the closest objects get markers whatever order the server sends', () => {
+  const pts = Array.from({ length: 30 }, (_, i) => at(i * 100, 'office', 'neutral', 1 - i / 30));
+  const strongest = pts.slice(0, 8).map((p) => p.id).sort();
+  const reversed = [...pts].reverse();
+  const before = reversed.map((p) => p.id);
+  assert.deepEqual(groupPoints(reversed).shown.map((p) => p.id).sort(), strongest);
+  assert.deepEqual(reversed.map((p) => p.id), before, 'входной список не меняется');
+});
+
+test('objects inside the building are found in a straight line, not by walking distance', () => {
+  const center = { lat: 55.8, lon: 37.4 };
+  const inside = { ...at(10, 'competitor'), distance_m: 90 };
+  const outside = { ...at(60, 'competitor'), distance_m: 20 };
+  assert.deepEqual(outsideBuilding([inside, outside], center), [outside]);
+});
+
+test('150 neutral objects without names keep the map readable', () => {
+  const kinds = ['metro', 'stop', 'competitor', 'anchor', 'office', 'university'];
+  const pts = Array.from({ length: 150 }, (_, i) => ({ ...at(40 + i * 5, kinds[i % 6], 'neutral', 1 - i / 150), name: null, source: i % 2 ? 'osm' : 'mos_data' }));
+  const { shown, rest } = groupPoints(pts);
+  assert.ok(shown.length <= 44);
+  assert.equal(shown.reduce((n, p) => n + p.count, 0) + rest.length, 150);
+  assert.equal(legendItems(pts).reduce((n, i) => n + i.count, 0), 150);
 });

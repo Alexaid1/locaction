@@ -206,6 +206,8 @@ app.screens.result = async (state = app.state) => {
   app.scene = null;
   app.state = { screen: 'result', point: pick.lngLat, building: pick.building, params: state.params };
   save();
+  // Номер расчёта: если за время ожидания пользователь ушёл с карточки, запоздавший ответ отбрасывается.
+  const run = (app.run = (app.run ?? 0) + 1);
   const startedAt = Date.now();
   sheet.innerHTML = `<div class="rp rp-loading"><div class="calc-orb"></div><p>Считаем окружение…</p></div>`;
   await setScreen('result');
@@ -219,6 +221,7 @@ app.screens.result = async (state = app.state) => {
     app.calc = calc;
     await view.flyTo(pick.lngLat, { zoom: 16.1, pitch: 50, bearing: -20, padding: scenePadding(), duration: 1200 });
     await tilesReady(view.map);
+    if (run !== app.run) return;
   }
   const request = { point: pick.lngLat, building: pick.building ? { osm: pick.building.osm, unom: pick.building.unom ?? null } : null, params: state.params };
   const hints = { roads: view ? view.roadsNear(pick.lngLat, 800) : [], address: pick.building?.address ?? pick.address ?? (pick.street ? `${pick.street}, рядом` : null), kind: pick.building?.kind ?? 'unknown', startedAt };
@@ -226,11 +229,13 @@ app.screens.result = async (state = app.state) => {
   try {
     card = fillPoint(await client.card(request, hints), pick);
   } catch (error) {
+    if (run !== app.run) return;
     calc?.stop();
     body.classList.remove('is-night');
     toast(error.message || 'Не получилось посчитать. Попробуйте ещё раз.');
     return app.screens.form(pick, state.params);
   }
+  if (run !== app.run) return;
   calc?.stop();
   app.card = card;
   if (view) app.scene = showResult(view, card, { padding: scenePadding() });
@@ -247,6 +252,7 @@ app.screens.result = async (state = app.state) => {
 
 // Убрать 3D-сцену, «дым», кольцо и ночную тему при любом уходе с карточки.
 function leaveResult() {
+  app.run = (app.run ?? 0) + 1;
   app.scene?.destroy();
   app.scene = null;
   app.calc?.stop();

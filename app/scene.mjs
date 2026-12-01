@@ -5,7 +5,7 @@ import { reducedMotion } from './motion.mjs';
 import { distance } from './format.mjs';
 import { kindsFor } from './panel-model.mjs';
 import { createSmoke } from './smoke.mjs';
-import { groupPoints, legendItems, toneOf, KIND_INFO } from './poi-model.mjs';
+import { groupPoints, legendItems, outsideBuilding, toneOf, KIND_INFO } from './poi-model.mjs';
 
 const NIGHT = {
   paper: { 'background-color': '#0d1915' },
@@ -117,7 +117,7 @@ export function showResult(view, card, { padding } = {}) {
 
   const points = card.map.points;
   // Объекты в самом здании (ближе 30 м) не рисуем меткой: они закрывали бы выбранное здание. В легенде они учтены.
-  const { shown, rest } = groupPoints(points.filter((p) => p.distance_m >= 30));
+  const { shown, rest } = groupPoints(outsideBuilding(points, point));
   const popup = new engine.Popup({ closeButton: false, closeOnClick: true, offset: 34, className: 'poi-tip', maxWidth: '240px' });
   const markers = shown.slice(0, MAX_MARKERS).map((p, i) => {
     const element = markerElement(p, i);
