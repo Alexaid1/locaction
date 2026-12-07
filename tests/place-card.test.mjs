@@ -63,11 +63,11 @@ test('checker rejects any judgement in a place card', () => {
   }
 });
 
-test('place panel has no score, no forecast and no flows', () => {
+test('place panel has no score and no forecast; no flows when they are unavailable', () => {
+  assert.equal(panelModel(zeroes()).flows, null);
   const m = panelModel(place());
   assert.equal(m.score, null);
   assert.equal(m.forecast, null);
-  assert.equal(m.flows, null);
   assert.equal(m.banner, null);
   assert.doesNotMatch(m.footnote, /демо-индекс|мешает|помогает/);
   assert.match(m.footnote, /без оценки/);
@@ -198,4 +198,15 @@ test('contract examples name the real building, not an invented one', () => {
     assert.equal(point.building.osm, 'way/31543627', name);
     assert.equal(point.building.unom, '51504', name);
   }
+});
+
+test('estimated flows without people per hour: relative bars, no numbers, the label always on', () => {
+  const card = place();
+  assert.equal(card.flows.status, 'estimate');
+  assert.ok(card.flows.periods.every((p) => p.value === null && p.low === null && p.high === null));
+  const f = panelModel(card).flows;
+  assert.equal(f.label, 'оценка по окружению, не замер');
+  assert.equal(f.numbers, null);
+  assert.deepEqual(f.bars.map((b) => [b.id, b.hours]), [['morning', '07-10'], ['day', '12-15'], ['evening', '17-20']]);
+  assert.ok(f.bars.every((b) => b.rel > 0 && b.rel < 1), JSON.stringify(f.bars.map((b) => b.rel)));
 });

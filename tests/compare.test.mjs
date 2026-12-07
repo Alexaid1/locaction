@@ -47,3 +47,20 @@ test('compare model shows score, forecast and top indicators', () => {
   assert.equal(row.top.length, 3);
   assert.equal(compareModel([example('card-not-validated.json')])[0].forecast, null);
 });
+
+test('comparison stores a light copy: no flow segments or map points, the rest intact', async () => {
+  const { readFileSync } = await import('node:fs');
+  const heavy = JSON.parse(readFileSync('tests/fixtures/place-flows-mitinskaya-40.json', 'utf8'));
+  assert.ok(heavy.flows.segments.features.length > 1000);
+  const storage = memoryStorage();
+  compareStore(storage).add(heavy);
+  const raw = storage.getItem('locaction.compare.v1');
+  assert.ok(raw.length < 30000, `${raw.length} символов`);
+  const [saved] = compareStore(storage).list();
+  assert.equal(saved.flows.segments, null);
+  assert.deepEqual(saved.map.points, []);
+  assert.deepEqual(saved.place, heavy.place);
+  assert.equal(saved.card_id, heavy.card_id);
+  assert.deepEqual(compareModel([saved]), compareModel([heavy]));
+  assert.ok(heavy.flows.segments, 'исходная карточка не меняется');
+});

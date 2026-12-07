@@ -8,6 +8,10 @@ function safeStorage() {
   try { return globalThis.localStorage ?? null; } catch { return null; }
 }
 
+// Экрану сравнения не нужны отрезки потоков и метки (с ними карточка ~700 КБ, а память браузера ~5 МБ);
+// «Открыть» всё равно пересчитывает карточку.
+const light = (card) => ({ ...card, flows: { ...card.flows, segments: null }, map: { ...card.map, points: [] } });
+
 export function compareStore(storage = safeStorage()) {
   let memory = null;
   const read = () => {
@@ -27,7 +31,7 @@ export function compareStore(storage = safeStorage()) {
   };
   return {
     list: () => [...read()],
-    add(card) { return write([...read().filter((c) => c.card_id !== card.card_id), card].slice(-LIMIT)); },
+    add(card) { return write([...read().filter((c) => c.card_id !== card.card_id), light(card)].slice(-LIMIT)); },
     remove(cardId) { return write(read().filter((c) => c.card_id !== cardId)); },
     clear() { return write([]); },
     has(cardId) { return read().some((c) => c.card_id === cardId); },
