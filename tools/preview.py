@@ -12,8 +12,8 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = '/locaction/'
-PUBLIC_FILES = {'index.html', 'example.html', 'styles.css', 'app.mjs', 'config.mjs', 'methodology.mjs', 'demo-data.json', 'mitino.webp'}
-PUBLIC_DIRS = {'map', 'app', 'api', 'contract'}
+PUBLIC_FILES = {'index.html', 'config.mjs', 'methodology.mjs', 'map-fallback.webp'}
+PUBLIC_DIRS = {'map', 'app', 'api', 'contract', 'examples'}
 
 
 @lru_cache(maxsize=16)

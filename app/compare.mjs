@@ -14,15 +14,17 @@ export function renderBadge(bump = false) {
   if (bump) { badge.classList.remove('is-bump'); void badge.offsetWidth; badge.classList.add('is-bump'); }
 }
 
-export function mountCompare(root, { onOpen, onBack }) {
+// cards - готовый список (пример с главной): без удаления и без счётчика «из 5».
+export function mountCompare(root, { onOpen, onBack, cards = null, title = 'Сравнение' }) {
+  const list = () => cards ?? store.list();
   function render() {
-    const rows = compareModel(store.list());
+    const rows = compareModel(list());
     root.innerHTML = `
       <div class="cmp">
         <header class="cmp-head">
           <button type="button" class="icon-button" data-action="cmp-back" aria-label="Назад">${icon('back', 20)}</button>
-          <h2 class="q-title">Сравнение</h2>
-          <span class="cmp-count">${rows.length} из 5</span>
+          <h2 class="q-title">${esc(title)}</h2>
+          ${cards ? '' : `<span class="cmp-count">${rows.length} из 5</span>`}
         </header>
         ${rows.length ? '' : `<p class="cmp-empty">${icon('compare', 22)}Добавьте точки кнопкой «Сравнить» в карточке.</p>`}
         <div class="cmp-grid">
@@ -35,7 +37,7 @@ export function mountCompare(root, { onOpen, onBack }) {
               <ul>${r.top.map((t) => `<li data-effect="${t.effect}">${icon(t.icon, 16)}<span>${esc(t.label)}</span><strong>${esc(t.value)}</strong></li>`).join('')}</ul>
               <div class="cmp-actions">
                 <button type="button" class="button secondary" data-open="${r.card_id}">${icon('arrow', 18)}<span>Открыть</span></button>
-                <button type="button" class="icon-button" data-remove="${r.card_id}" aria-label="Убрать из сравнения">${icon('close', 18)}</button>
+                ${cards ? '' : `<button type="button" class="icon-button" data-remove="${r.card_id}" aria-label="Убрать из сравнения">${icon('close', 18)}</button>`}
               </div>
             </article>`).join('')}
         </div>
@@ -45,7 +47,7 @@ export function mountCompare(root, { onOpen, onBack }) {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.remove) { store.remove(button.dataset.remove); renderBadge(); render(); }
-    if (button.dataset.open) onOpen(store.list().find((c) => c.card_id === button.dataset.open));
+    if (button.dataset.open) onOpen(list().find((c) => c.card_id === button.dataset.open));
     if (button.dataset.action === 'cmp-back') onBack();
   };
   render();

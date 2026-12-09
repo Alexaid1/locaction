@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const files = (dir, ext) => readdirSync(dir, { recursive: true }).filter((f) => ext.some((e) => f.endsWith(e))).map((f) => join(dir, f));
 
 test('texts use hyphen instead of em and en dashes', () => {
-  const list = ['index.html', 'example.html', 'README.md', 'config.mjs', 'contract/README.md',
+  const list = ['index.html', 'README.md', 'config.mjs', 'contract/README.md',
     ...files('app', ['.mjs', '.css']), ...files('api', ['.mjs'])];
   const bad = list.filter((f) => /[\u2013\u2014]/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(bad, []);

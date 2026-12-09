@@ -10,6 +10,7 @@ import { mountResultPanel } from './result-panel.mjs';
 import { fillPoint } from './card-point.mjs';
 import { playCalculating, showResult } from './scene.mjs';
 import { mountCompare, renderBadge, store as compareStore } from './compare.mjs';
+import { EXAMPLE, exampleAt, loadExample, pickOf } from './example.mjs';
 import { API_BASE } from '../config.mjs';
 import * as client from '../api/client.mjs';
 
@@ -128,6 +129,7 @@ document.addEventListener('click', (event) => {
   if (!action) return;
   const map = app.view?.map;
   if (action === 'home') { event.preventDefault(); goHome(); }
+  if (action === 'example') { event.preventDefault(); app.screens.example(); }
   if (action === 'expand') goMap();
   if (action === 'collapse') goHome();
   if (action === 'zoom-in') map?.zoomIn();
@@ -170,9 +172,10 @@ async function start() {
   }
   if (!app.view) body.dataset.map = 'fallback';
 
+  if (location.hash === '#example') { app.screens.example(); return; }
   const restored = decode(location.hash);
   if (!restored || restored.screen === 'home') { renderStepper(); return; }
-  if (restored.screen === 'compare') { app.screens.compare?.(); return; }
+  if (restored.screen === 'compare') { (restored.example ? app.screens.example : app.screens.compare)(); return; }
   const pick = { lngLat: restored.point, building: restored.building ?? null, street: null };
   app.pick = pick;
   if (restored.screen === 'map') {
@@ -204,7 +207,8 @@ app.screens.result = async (state = app.state) => {
   app.pick = pick;
   app.scene?.destroy();
   app.scene = null;
-  app.state = { screen: 'result', point: pick.lngLat, building: pick.building, params: state.params };
+  const example = state.example === true;
+  app.state = { screen: 'result', point: pick.lngLat, building: pick.building, params: state.params, ...(example ? { example } : {}) };
   save();
   // Номер расчёта: если за время ожидания пользователь ушёл с карточки, запоздавший ответ отбрасывается.
   const run = (app.run = (app.run ?? 0) + 1);
@@ -227,7 +231,7 @@ app.screens.result = async (state = app.state) => {
   const hints = { roads: view ? view.roadsNear(pick.lngLat, 800) : [], address: pick.building?.address ?? pick.address ?? (pick.street ? `${pick.street}, рядом` : null), kind: pick.building?.kind ?? 'unknown', startedAt };
   let card;
   try {
-    card = fillPoint(await client.card(request, hints), pick);
+    card = example ? exampleCard(await loadExample(), pick) : fillPoint(await client.card(request, hints), pick);
   } catch (error) {
     if (run !== app.run) return;
     calc?.stop();
@@ -243,7 +247,8 @@ app.screens.result = async (state = app.state) => {
     onHighlight: (id) => app.scene?.highlight(id),
     onPeriod: (period) => app.scene?.setPeriod(period),
     onExplain: (box, button) => app.screens.explain?.(box, button),
-    onCompare: (button) => app.screens.addCompare?.(card, button),
+    // В примере все три карточки уже сравниваются: «Сравнить» возвращает к ним.
+    onCompare: (button) => (example ? app.screens.example() : app.screens.addCompare?.(card, button)),
     onPrint: () => app.screens.print?.(),
     onNew: () => app.screens.backToMap(),
   });
@@ -315,6 +320,41 @@ app.screens.compare = async () => {
       app.screens.result({ screen: 'result', point: app.pick.lngLat, building: app.pick.building, params: card.params });
     },
     onBack: () => (app.lastResult ? app.screens.result(app.lastResult) : goHome()),
+  });
+};
+
+// --- пример с главной: три готовые карточки на Мясницкой, без сервера расчёта ---
+function exampleCard(cards, pick) {
+  const card = exampleAt(cards, pick.lngLat);
+  if (!card) throw new Error('Этой точки нет в примере.');
+  return card;
+}
+
+app.screens.example = async () => {
+  leaveResult();
+  popup.hide();
+  body.classList.remove('has-pick');
+  app.state = { screen: 'compare', example: true };
+  save();
+  await setScreen('compare');
+  app.view?.setMode('form');
+  sheet.innerHTML = '<div class="rp rp-loading"><div class="calc-orb"></div><p>Загружаем пример…</p></div>';
+  let cards;
+  try {
+    cards = await loadExample();
+  } catch (error) {
+    toast(error.message);
+    return goHome();
+  }
+  if (app.state.screen !== 'compare' || !app.state.example) return;
+  mountCompare(sheet, {
+    cards,
+    title: EXAMPLE.title,
+    onOpen: (card) => {
+      app.pick = pickOf(card);
+      app.screens.result({ screen: 'result', point: app.pick.lngLat, building: app.pick.building, params: card.params, example: true });
+    },
+    onBack: goHome,
   });
 };
 

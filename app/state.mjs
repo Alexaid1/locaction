@@ -77,11 +77,14 @@ export function decode(hash) {
     return null;
   }
   if (!raw || typeof raw !== 'object' || !SCREENS.has(raw.screen)) return null;
-  if (!NEEDS_POINT.has(raw.screen)) return { screen: raw.screen };
+  // example: true - экран примера с главной (app/example.mjs): сравнение трёх карточек и карточка из него.
+  const example = raw.example === true ? { example: true } : {};
+  if (!NEEDS_POINT.has(raw.screen)) return { screen: raw.screen, ...(raw.screen === 'compare' ? example : {}) };
   if (!inMoscow(raw.point)) return null;
   const out = { screen: raw.screen, point: { lat: raw.point.lat, lon: raw.point.lon } };
   if ('building' in raw) out.building = cleanBuilding(raw.building);
   if ('params' in raw) out.params = cleanParams(raw.params);
   if (out.screen === 'result' && !out.params?.category_id) out.screen = 'form';
+  if (out.screen === 'result') Object.assign(out, example);
   return out;
 }
