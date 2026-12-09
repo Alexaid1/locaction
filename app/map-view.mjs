@@ -1,6 +1,6 @@
 // Карта приложения: подложка и здания из демо, выбор точки, плавные перелёты, режимы экранов.
 import { loadBasemap } from '../map/basemap.mjs';
-import { addBuildingStyle } from '../map/buildings.mjs';
+import { addBuildingStyle, minZoom as BUILDING_ZOOM } from '../map/buildings.mjs';
 import { inBounds } from '../api/bounds.mjs';
 import { reducedMotion } from './motion.mjs';
 
@@ -65,7 +65,7 @@ export async function createMapView(container) {
     { id: 'city-3d', type: 'fill-extrusion', source: 'buildings', 'source-layer': 'buildings', minzoom: 14,
       layout: { visibility: 'none' },
       paint: { 'fill-extrusion-color': '#ddd3bb', 'fill-extrusion-height': 0, 'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } },
-    { id: PICK, type: 'fill-extrusion', source: 'buildings', 'source-layer': 'buildings', minzoom: 14,
+    { id: PICK, type: 'fill-extrusion', source: 'buildings', 'source-layer': 'buildings', minzoom: BUILDING_ZOOM,
       filter: ['==', ['get', 'osm'], ''],
       paint: { 'fill-extrusion-color': '#3b7561', 'fill-extrusion-height': 0, 'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true } });
 

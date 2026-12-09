@@ -77,7 +77,10 @@ def addresses(archive):
     with archive.open('rb') as f:
         reader = Reader(MmapSource(f))
         gzipped = reader.header()['tile_compression'].value == 2
+        top = reader.header()['max_zoom']
         for (z, x, y), data in all_tiles(reader.get_bytes):
+            if z != top:  # мелкий уровень - упрощённые копии тех же домов (tools/add_building_zoom.py)
+                continue
             if gzipped:
                 data = gzip.decompress(data)
             layer = mapbox_vector_tile.decode(data, default_options={'y_coord_down': True}).get('buildings')

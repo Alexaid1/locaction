@@ -95,9 +95,10 @@ python -m venv .venv-map
 .\.venv-map\Scripts\python.exe -m pip install -r tools/requirements-map.txt
 curl.exe -fL 'https://download.openstreetmap.fr/extracts/russia/central_federal_district/moscow-latest.osm.pbf' -o "$env:TEMP/locaction-moscow.osm.pbf"
 .\.venv-map\Scripts\python.exe tools/export_osm.py "$env:TEMP/locaction-moscow.osm.pbf" --ao "D:\HSE\ГИП\map\ao.geojson"
+.\.venv-tools\Scripts\python.exe tools/add_building_zoom.py --simplify 4
 ```
 
-Скрипт формирует `map/osm-basemap.pmtiles` и `map/buildings.pmtiles`. Он работает с геометриями OSM, переводит их в EPSG:3857 и хранит площадь контура, вычисленную в EPSG:32637. Параметр `--ao` включает сверку охвата 12 округов без включения `ao.geojson` в архивы. URL `latest` меняется со временем. Для воспроизведения опубликованного снимка используйте исходный PBF с контрольной суммой из [map/SOURCES.md](map/SOURCES.md).
+Скрипт формирует `map/osm-basemap.pmtiles` и `map/buildings.pmtiles`. Он работает с геометриями OSM, переводит их в EPSG:3857 и хранит площадь контура, вычисленную в EPSG:32637. Параметр `--ao` включает сверку охвата 12 округов без включения `ao.geojson` в архивы. URL `latest` меняется со временем. Для воспроизведения опубликованного снимка используйте исходный PBF с контрольной суммой из [map/SOURCES.md](map/SOURCES.md). `tools/add_building_zoom.py` добавляет в `buildings.pmtiles` уровень z13 из готовых тайлов z14: дома видны на шаг раньше, контуры там упрощены с допуском около 3 м.
 
 Для локальной проверки адресного слоя запустите `python tools/audit_buildings.py "D:\HSE\ГИП\map\ALL_MOSCOW.gpkg" "D:\HSE\ГИП\map\ao.geojson"` в среде с установленными зависимостями. `tools/export_basemap.py` оставлен для локальной пересборки прежней подложки из `msk_basemap.gpkg`.
 
