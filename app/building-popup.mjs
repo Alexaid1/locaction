@@ -1,6 +1,6 @@
 // Мини-карточка выбранного здания или точки: адрес, три строки с иконками, «Подтвердить».
 import { icon } from './icons.mjs';
-import { distance, formatInt, KIND_LABEL } from './format.mjs';
+import { formatInt, KIND_LABEL } from './format.mjs';
 import { nearestMetro } from './search.mjs';
 
 export function popupModel(pick, stations) {
@@ -8,7 +8,8 @@ export function popupModel(pick, stations) {
   const b = pick.building;
   const rows = [
     { icon: 'building', text: b ? KIND_LABEL[b.kind] ?? KIND_LABEL.unknown : 'Точка без здания' },
-    { icon: 'metro', text: metro ? `${distance(metro.distance_m)} до м. ${metro.name}` : 'Метро далеко' },
+    // Без расстояния: здесь оно по прямой, а в карточке пешком по улицам, и два числа спорили бы.
+    { icon: 'metro', text: metro ? `Ближайшее метро: ${metro.name}` : 'Метро далеко' },
   ];
   if (b?.footprint) rows.push({ icon: 'area', text: `≈ ${formatInt(b.footprint)} м² по контуру` });
   const title = b?.address ?? (pick.street ? `${pick.street}, рядом` : b ? 'Здание без адреса' : 'Точка на карте');

@@ -10,7 +10,7 @@ import { groupPoints, legendItems, outsideBuilding, toneOf, KIND_INFO } from './
 const NIGHT = {
   paper: { 'background-color': '#0d1915' },
   'district-fill': { 'fill-color': '#13221c' },
-  'district-edges': { 'line-color': '#2b4037' },
+  'district-edges': { 'line-color': '#9a5f45' },
   paths: { 'line-color': '#2b3d35' },
   access: { 'line-color': '#2f433a' },
   'local-streets': { 'line-color': '#3d554a' },

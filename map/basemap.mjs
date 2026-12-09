@@ -40,15 +40,20 @@ export async function loadBasemap() {
           id: 'district-fill', type: 'fill', source, 'source-layer': 'districts',
           paint: { 'fill-color': '#e5e8d7', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.85, 15, 0.4] },
         },
+        roads('paths', ['path'], 14, '#c5c7b2', 0.2, 0.8),
+        roads('access', ['access'], 14, '#d1caba', 0.35, 1.3),
+        roads('local-streets', ['street'], 12, '#c1bda9', 0.35, 1.9),
+        roads('arterials', ['arterial'], 10, '#bcab88', 0.45, 2.6),
+        roads('main-roads', ['major'], 7, '#a89268', 0.6, 3.2),
+        // Границы районов поверх дорог: часто идут по улице и иначе под ней теряются.
         {
           id: 'district-edges', type: 'line', source, 'source-layer': 'districts',
-          paint: { 'line-color': '#9daa93', 'line-width': 0.85, 'line-opacity': 0.72 },
+          layout: { 'line-join': 'round' },
+          paint: {
+            'line-color': '#b4704f', 'line-opacity': 0.8,
+            'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 12, 1.6, 16, 2.4],
+          },
         },
-        roads('paths', ['path'], 14, '#c5c7b2', 0.25, 1),
-        roads('access', ['access'], 14, '#d1caba', 0.45, 1.65),
-        roads('local-streets', ['street'], 12, '#c1bda9', 0.45, 2.5),
-        roads('arterials', ['arterial'], 10, '#bcab88', 0.55, 3.4),
-        roads('main-roads', ['major'], 7, '#a89268', 0.73, 4.2),
         districtNames('city-labels', 7, 10.7, ['==', ['get', 'prominent'], true], 10.8),
         districtNames('district-labels', 10.7, 14.8, ['has', 'name'], 12.4),
         {
