@@ -153,6 +153,9 @@ body[data-screen="result"] .sheet {
 .poi-tip .maplibregl-popup-content { padding: 8px 12px; border-radius: 12px; background: var(--night-bg); color: var(--tip-ink); font: 600 .9rem/1.35 'Segoe UI', system-ui, sans-serif; box-shadow: 0 8px 24px var(--c-0008); }
 .poi-tip .maplibregl-popup-tip { border-top-color: var(--night-bg); border-bottom-color: var(--night-bg); }
 .rp-flows .fc-note { margin-top: -2px; }
+.rp-sources { display: grid; gap: 6px; color: var(--muted); font-size: .82rem; }
+.rp-sources h3 { color: var(--ink); font-size: .9rem; }
+.rp-sources ul { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
 @media (max-width: 860px) {
   .poi-legend { top: calc(var(--top) + 10px); bottom: auto; left: 70px; right: 10px; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .poi-chip { flex: none; }

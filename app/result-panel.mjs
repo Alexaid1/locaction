@@ -81,6 +81,10 @@ export function mountResultPanel(root, card, handlers) {
         <p class="fc-note">${esc(m.footnote)}</p>
         <p class="fc-note rp-credit"><a href="https://www.openstreetmap.org/copyright">© участники OpenStreetMap</a></p>
       </section>
+      ${!m.limits.length && !m.sources.length ? '' : `<section class="rp-sources">
+        ${!m.limits.length ? '' : `<h3>Чего эти числа не говорят</h3><ul>${m.limits.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`}
+        ${!m.sources.length ? '' : `<h3>Откуда данные</h3><ul>${m.sources.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`}
+      </section>`}
       <section class="rp-explain" hidden></section>
       <footer class="rp-actions">
         ${m.explain ? `<button type="button" class="button primary" data-action="explain">${icon('ai', 20)}<span>Разбор от ИИ</span></button>` : ''}

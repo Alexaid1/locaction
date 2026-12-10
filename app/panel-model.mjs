@@ -79,6 +79,14 @@ function footnoteOf(card, method) {
   return `Красное мешает, зелёное помогает. Расчёт: ${method}.`;
 }
 
+const dayOf = (asOf) => String(asOf).replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, '$3.$2.$1');
+
+// «Название - данные на дату, лицензия X»: чего не знаем, то не пишем.
+function sourceLine({ name, as_of: asOf, license }) {
+  const facts = [asOf ? `данные на ${dayOf(asOf)}` : null, license ? `лицензия ${license}` : null].filter(Boolean);
+  return facts.length ? `${name} - ${facts.join(', ')}` : name;
+}
+
 export function panelModel(card) {
   const category = categoryById.get(card.params.category_id);
   const format = FORMATS.find(([id]) => id === card.params.format)?.[1];
@@ -95,7 +103,9 @@ export function panelModel(card) {
     explain: card.explain.available,
     forecast: forecastModel(card.forecast),
     flows: flowsModel(card),
-    rows: card.place.indicators.map((i) => ({
+    sources: (card.sources ?? []).map(sourceLine),
+    limits: card.limits ?? [],
+    rows:card.place.indicators.map((i) => ({
       id: i.id, icon: i.icon, label: i.label, value: indicatorValue(i), zone: zoneOf(i),
       bar: i.percentile_city === null ? null : i.percentile_city / 100, effect: i.effect, kinds: kindsFor(i.id),
       share: hasData(i) ? shareBelowText(i.share_below_city) : null, note: hasData(i) ? null : i.note ?? null,
