@@ -70,5 +70,9 @@ export function createClient(base, fetchImpl = (...args) => fetch(...args), { ti
   return { ...own, card: ({ point, building, params }) => post('/v1/card', { point, building, params }) };
 }
 
+// Настоящую карточку считает только сервер. Заглушка остаётся для разработки и тестов: её оценку не показываем.
+export const canCalculate = (base, cardBase) => base !== 'stub' || cardBase !== null;
+export const CAN_CALCULATE = canCalculate(API_BASE, CARD_BASE);
+
 const client = createClient(API_BASE, undefined, { cardBase: CARD_BASE });
 export const { parse, card, explain } = client;

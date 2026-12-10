@@ -11,6 +11,7 @@ import { fillPoint } from './card-point.mjs';
 import { playCalculating, showResult } from './scene.mjs';
 import { mountCompare, renderBadge, store as compareStore } from './compare.mjs';
 import { EXAMPLE, exampleAt, loadExample, pickOf } from './example.mjs';
+import { OPEN_NOTE, unavailableHtml } from './unavailable.mjs';
 import { API_BASE } from '../config.mjs';
 import * as client from '../api/client.mjs';
 
@@ -158,6 +159,7 @@ app.screens.backToMap = async () => {
 
 // --- запуск ---
 async function start() {
+  if (!client.CAN_CALCULATE) { $('.hero-note').textContent = OPEN_NOTE; $('.hero-note').hidden = false; }
   app.stations = await fetch(new URL('../map/metro.json', import.meta.url)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
   if (hasWebGL()) {
     try {
@@ -203,7 +205,7 @@ function tilesReady(map, ms = 1200) {
 
 app.screens.result = async (state = app.state) => {
   const pick = app.pick ?? { lngLat: state.point, building: state.building ?? null, street: null };
-  if (!state.params?.category_id) return app.screens.form(pick, state.params);
+  if (!state.params?.category_id || (!client.CAN_CALCULATE && state.example !== true)) return app.screens.form(pick, state.params);
   app.pick = pick;
   app.scene?.destroy();
   app.scene = null;
@@ -398,6 +400,8 @@ app.sheet = sheet;
 // --- анкета ---
 app.screens.form = async (pick, params = app.state.params ?? null) => {
   if (!pick) return;
+  // Без сервера расчёта анкету не спрашиваем. Из карточки примера шаг «Бизнес» возвращает к примеру.
+  if (!client.CAN_CALCULATE && app.state.example) return app.screens.example();
   leaveResult();
   app.pick = pick;
   popup.hide();
@@ -409,6 +413,12 @@ app.screens.form = async (pick, params = app.state.params ?? null) => {
   const narrow = matchMedia('(max-width: 860px)').matches;
   app.view?.flyTo(pick.lngLat, { zoom: narrow ? 16.6 : 17.2, pitch: narrow ? 45 : 55, bearing: -25, duration: 1100, padding: { top: 0, right: 0, bottom: 0, left: 0 } });
   const address = pick.building?.address ?? (pick.street ? `${pick.street}, рядом` : 'Точка на карте');
+  if (!client.CAN_CALCULATE) {
+    sheet.innerHTML = unavailableHtml(address);
+    sheet.scrollTop = 0;
+    save();
+    return;
+  }
   mountQuestionnaire(sheet, {
     address,
     initial: params,

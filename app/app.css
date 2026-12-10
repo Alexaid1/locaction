@@ -157,6 +157,7 @@ main { position: relative; }
 .hero-copy { grid-column: 1; align-self: end; }
 .hero h1 { margin: 14px 0 16px; font: 500 clamp(3.1rem, 5.4vw, 5.2rem)/.95 var(--display); letter-spacing: -.06em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 .hero-lead { max-width: 34ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.15rem); }
+.hero-note { max-width: 38ch; margin-top: 10px; font-size: .92rem; }
 .hero-search { grid-column: 1; margin-top: 26px; position: relative; z-index: 45; }
 .hero-example { grid-column: 1; align-self: start; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-size: .95rem; }
 body:not([data-screen='home']) .hero > :not(.hero-search) { display: none; }
