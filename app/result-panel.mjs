@@ -60,9 +60,10 @@ export function mountResultPanel(root, card, handlers) {
             <button type="button" class="period" role="radio" aria-checked="${i === 0}" data-period="${b.id}">
               ${icon(b.icon, 20)}<span class="period-name">${b.label}</span><span class="period-hours">${b.hours}</span>
               <span class="period-bar"><span style="--w:${Math.round(b.rel * 100)}%"></span></span>
+              ${b.text ? `<span class="period-share">${b.text}</span>` : ''}
             </button>`).join('')}
         </div>
-        <p class="fc-note">Полоска - поток у точки по сравнению с улицами рядом. Время суток меняет «дым» на карте.</p>
+        <p class="fc-note">${esc(m.flows.note)}</p>
         ${m.flows.numbers ? `<p class="fc-note">${esc(m.flows.numbers)}</p>` : ''}
       </section>`}
       <section class="rp-rows">

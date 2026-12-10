@@ -1,6 +1,7 @@
 // Карточка → то, что показывает панель результата. Без DOM.
 import { categoryById } from '../api/stub/osm-categories.mjs';
 import { localIntensity } from '../api/stub/flows.mjs';
+import { quieterShare } from './flow-share.mjs';
 import { FORMATS } from './form-model.mjs';
 import { formatInt, indicatorValue, shareBelowText, ZONE_LABEL } from './format.mjs';
 
@@ -36,16 +37,24 @@ function forecastModel(forecast) {
   return { kind: 'pending', message: forecast.message ?? 'Прогноз появится, когда модель пройдёт проверку' };
 }
 
+const BAR_NOTE = 'Полоска - поток у точки по сравнению с улицами рядом. Время суток меняет «дым» на карте.';
+const SHARE_NOTE = 'Процент - сколько проходов в 800 м вокруг тише, чем улица у точки. Время суток меняет «дым» на карте.';
+
 function flowsModel(card) {
   const { flows } = card;
   if (flows.status === 'unavailable') return null;
   let rel;
   let numbers = null;
+  let share = false;
   if (flows.status === 'estimate' && flows.periods.some((p) => p.value !== null)) {
     const top = Math.max(...flows.periods.map((p) => p.value ?? 0)) || 1;
     rel = Object.fromEntries(flows.periods.map((p) => [p.id, (p.value ?? 0) / top]));
     const morning = flows.periods.find((p) => p.id === 'morning');
     if (morning?.low !== null && morning?.high !== null) numbers = `≈ ${formatInt(morning.low)}-${formatInt(morning.high)} чел./ч утром`;
+  } else if (flows.status === 'estimate') {
+    rel = quieterShare(flows.segments, card.point);
+    if (!rel) return null;
+    share = true;
   } else {
     rel = localIntensity(flows.segments, card.point);
   }
@@ -53,7 +62,11 @@ function flowsModel(card) {
     status: flows.status,
     label: flows.label,
     numbers,
-    bars: PERIODS.map((p) => ({ ...p, hours: flows.periods.find((x) => x.id === p.id)?.hours ?? '', rel: Math.max(0, Math.min(1, rel[p.id] ?? 0)) })),
+    note: share ? SHARE_NOTE : BAR_NOTE,
+    bars: PERIODS.map((p) => {
+      const value = Math.max(0, Math.min(1, rel[p.id] ?? 0));
+      return { ...p, hours: flows.periods.find((x) => x.id === p.id)?.hours ?? '', rel: value, text: share ? `${Math.floor(value * 100)}%` : null };
+    }),
   };
 }
 
