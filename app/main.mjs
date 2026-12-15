@@ -11,7 +11,8 @@ import { fillPoint } from './card-point.mjs';
 import { playCalculating, showResult } from './scene.mjs';
 import { mountCompare, renderBadge, store as compareStore } from './compare.mjs';
 import { EXAMPLE, exampleAt, loadExample, pickOf } from './example.mjs';
-import { OPEN_NOTE, unavailableHtml } from './unavailable.mjs';
+import { heroNote, unavailableHtml } from './unavailable.mjs';
+import { openReport } from './report-open.mjs';
 import { API_BASE } from '../config.mjs';
 import * as client from '../api/client.mjs';
 
@@ -159,7 +160,8 @@ app.screens.backToMap = async () => {
 
 // --- запуск ---
 async function start() {
-  if (!client.CAN_CALCULATE) { $('.hero-note').textContent = OPEN_NOTE; $('.hero-note').hidden = false; }
+  const note = heroNote({ canCalculate: client.CAN_CALCULATE, localWanted: client.LOCAL_WANTED, localFound: client.LOCAL_FOUND });
+  if (note) { $('.hero-note').textContent = note; $('.hero-note').hidden = false; }
   app.stations = await fetch(new URL('../map/metro.json', import.meta.url)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
   if (hasWebGL()) {
     try {
@@ -201,6 +203,14 @@ function tilesReady(map, ms = 1200) {
     const check = () => (map.areTilesLoaded() || performance.now() > end ? resolve() : setTimeout(check, 100));
     check();
   });
+}
+
+async function reportPage(request, address) {
+  try {
+    await openReport({ report: client.report, request, address, open: (url) => window.open(url, '_blank'), blobUrl: (html) => URL.createObjectURL(new Blob([html], { type: 'text/html' })) });
+  } catch (error) {
+    toast(error.message || 'Не получилось собрать отчёт.');
+  }
 }
 
 app.screens.result = async (state = app.state) => {
@@ -252,6 +262,8 @@ app.screens.result = async (state = app.state) => {
     // В примере все три карточки уже сравниваются: «Сравнить» возвращает к ним.
     onCompare: (button) => (example ? app.screens.example() : app.screens.addCompare?.(card, button)),
     onPrint: () => app.screens.print?.(),
+    // Отчёт собирает тот же сервер, что считает карточку; в примере его нет.
+    onReport: client.report && !example ? () => reportPage(request, hints.address) : undefined,
     onNew: () => app.screens.backToMap(),
   });
   renderStepper();

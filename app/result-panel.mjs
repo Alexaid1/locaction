@@ -89,6 +89,7 @@ export function mountResultPanel(root, card, handlers) {
       <footer class="rp-actions">
         ${m.explain ? `<button type="button" class="button primary" data-action="explain">${icon('ai', 20)}<span>Разбор от ИИ</span></button>` : ''}
         <button type="button" class="button ${m.explain ? 'secondary' : 'primary'}" data-action="add-compare" title="Добавить к сравнению">${icon('compare', 20)}<span>Сравнить</span></button>
+        ${handlers.onReport ? `<button type="button" class="icon-button" data-action="report" aria-label="Отчёт для отправки" title="Отчёт для отправки: страница, из неё можно сохранить PDF">${icon('report', 20)}</button>` : ''}
         <button type="button" class="icon-button" data-action="print" aria-label="Сохранить PDF" title="Сохранить PDF">${icon('print', 20)}</button>
         <button type="button" class="icon-button" data-action="new-point" aria-label="Выбрать другую точку" title="Выбрать другую точку">${icon('pin', 20)}</button>
       </footer>
@@ -114,6 +115,7 @@ export function mountResultPanel(root, card, handlers) {
     if (action === 'explain') handlers.onExplain?.(root.querySelector('.rp-explain'), button);
     if (action === 'add-compare') handlers.onCompare?.(button);
     if (action === 'print') handlers.onPrint?.();
+    if (action === 'report') handlers.onReport?.(button);
     if (action === 'new-point') handlers.onNew?.();
   });
   const hover = (event) => {
