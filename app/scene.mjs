@@ -189,6 +189,7 @@ export function showResult(view, card, { padding } = {}) {
       return kinds;
     },
     setPeriod(period) { smoke.setPeriod(period); },
+    setMotion(on) { smoke.setMotion(on); },
     destroy() {
       alive = false;
       smoke.destroy();

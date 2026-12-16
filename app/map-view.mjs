@@ -156,7 +156,7 @@ export async function createMapView(container) {
     for (const f of map.querySourceFeatures('basemap', { sourceLayer: 'roads' })) {
       const geometry = f.geometry;
       const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.type === 'MultiLineString' ? geometry.coordinates : [];
-      if (lines.some((line) => line.some(inside))) out.push({ type: 'Feature', properties: { kind: f.properties.kind }, geometry });
+      if (lines.some((line) => line.some(inside))) out.push({ type: 'Feature', properties: { kind: f.properties.kind, name: f.properties.name || null }, geometry });
     }
     return out;
   }

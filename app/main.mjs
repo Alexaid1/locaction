@@ -256,6 +256,7 @@ app.screens.result = async (state = app.state) => {
   app.card = card;
   if (view) app.scene = showResult(view, card, { padding: scenePadding() });
   mountResultPanel(sheet, card, {
+    onMotion: (on) => app.scene?.setMotion(on),
     onHighlight: (id) => app.scene?.highlight(id),
     onPeriod: (period) => app.scene?.setPeriod(period),
     onExplain: (box, button) => app.screens.explain?.(box, button),
@@ -265,7 +266,7 @@ app.screens.result = async (state = app.state) => {
     // Отчёт собирает тот же сервер, что считает карточку; в примере его нет.
     onReport: client.report && !example ? () => reportPage(request, hints.address) : undefined,
     onNew: () => app.screens.backToMap(),
-  });
+  }, { roads: hints.roads });
   renderStepper();
 };
 

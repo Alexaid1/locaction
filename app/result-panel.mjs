@@ -29,8 +29,37 @@ function forecastHtml(f) {
     </div>`;
 }
 
-export function mountResultPanel(root, card, handlers) {
-  const m = panelModel(card);
+const ORIGIN_TONES = { residents_transit: 'a', residents_shops: 'b', metro_passengers: 'c' };
+
+// «Откуда идут люди»: цветная полоса долей и список. По блоку на период, показывается выбранный.
+function originsHtml(origins, label) {
+  return `<div class="flow-origins" aria-label="${esc(label)}">
+    <h4>Откуда идут люди</h4>
+    ${Object.entries(origins).map(([period, list], i) => `
+      <div class="origins-period" data-origins="${period}" ${i ? 'hidden' : ''}>
+        <div class="origins-bar" role="img" aria-label="${esc(list.map((o) => `${o.label} ${o.pct}%`).join(', '))}">
+          ${list.map((o) => `<span data-tone="${ORIGIN_TONES[o.id] ?? 'a'}" style="--w:${o.pct}%"></span>`).join('')}
+        </div>
+        <ul>${list.map((o) => `<li><i data-tone="${ORIGIN_TONES[o.id] ?? 'a'}"></i><span>${esc(o.label)}</span><b>${o.pct}%</b></li>`).join('')}</ul>
+      </div>`).join('')}
+    <p class="fc-note">Доли на самой людной улице перед точкой. Расчёт по допущениям о маршрутах, не замер.</p>
+  </div>`;
+}
+
+// «Самые людные улицы рядом»: названия из карты, полоска - людность относительно самого людного места карточки.
+function streetsHtml(streets) {
+  return `<div class="flow-streets">
+    <h4>Самые людные улицы в 5 минутах</h4>
+    ${Object.entries(streets).map(([period, list], i) => `
+      <ol class="streets-period" data-streets="${period}" ${i ? 'hidden' : ''}>
+        ${list.length ? list.map((s) => `<li><span>${esc(s.name)}${s.front ? ' <small>у вашей точки</small>' : ''}</span><i class="street-bar"><b style="--w:${Math.round(s.level * 100)}%"></b></i></li>`).join('')
+    : '<li class="street-none">В это время названных улиц с заметным потоком нет</li>'}
+      </ol>`).join('')}
+  </div>`;
+}
+
+export function mountResultPanel(root, card, handlers, extra = {}) {
+  const m = panelModel(card, extra);
   root.innerHTML = `
     <div class="rp" data-sheet="peek">
       <button class="rp-handle" type="button" data-action="sheet" aria-label="Свернуть или развернуть карточку"><span></span></button>
@@ -63,7 +92,11 @@ export function mountResultPanel(root, card, handlers) {
               ${b.text ? `<span class="period-share">${b.text}</span>` : ''}
             </button>`).join('')}
         </div>
+        <div class="flow-legend" aria-hidden="true"><span>людей меньше</span><i></i><span>больше</span></div>
         <p class="fc-note">${esc(m.flows.note)}</p>
+        ${m.flows.origins ? originsHtml(m.flows.origins, m.flows.label) : ''}
+        ${m.flows.streets ? streetsHtml(m.flows.streets) : ''}
+        ${handlers.onMotion ? `<button type="button" class="chip flow-motion" data-action="motion" aria-pressed="false">Показать движение людей</button>` : ''}
         ${m.flows.numbers ? `<p class="fc-note">${esc(m.flows.numbers)}</p>` : ''}
       </section>`}
       <section class="rp-rows">
@@ -109,12 +142,19 @@ export function mountResultPanel(root, card, handlers) {
     if (button.dataset.period) {
       root.querySelectorAll('.period').forEach((p) => p.setAttribute('aria-checked', String(p === button)));
       handlers.onPeriod?.(button.dataset.period);
+      root.querySelectorAll('[data-origins], [data-streets]').forEach((block) => { block.hidden = (block.dataset.origins ?? block.dataset.streets) !== button.dataset.period; });
     }
     const action = button.dataset.action;
     if (action === 'sheet') panel.dataset.sheet = panel.dataset.sheet === 'full' ? 'peek' : 'full';
     if (action === 'explain') handlers.onExplain?.(root.querySelector('.rp-explain'), button);
     if (action === 'add-compare') handlers.onCompare?.(button);
     if (action === 'print') handlers.onPrint?.();
+    if (action === 'motion') {
+      const on = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(on));
+      button.textContent = on ? 'Скрыть движение людей' : 'Показать движение людей';
+      handlers.onMotion?.(on);
+    }
     if (action === 'report') handlers.onReport?.(button);
     if (action === 'new-point') handlers.onNew?.();
   });

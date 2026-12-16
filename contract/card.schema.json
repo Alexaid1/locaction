@@ -152,6 +152,30 @@
             }
           }
         },
+        "origins": {
+          "description": "Откуда идут люди на самой людной улице перед точкой: доли источников по периодам (в сумме около 1). Необязательное поле; нет улицы перед точкой - null или поля нет.",
+          "type": ["array", "null"],
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "shares"],
+            "properties": {
+              "id": { "enum": ["residents_transit", "residents_shops", "metro_passengers"] },
+              "label": { "type": "string", "maxLength": 60 },
+              "shares": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["morning", "day", "evening"],
+                "properties": {
+                  "morning": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "day": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "evening": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              }
+            }
+          }
+        },
         "segments": {
           "description": "GeoJSON FeatureCollection отрезков улиц в радиусе map.radius_m. Свойства morning/day/evening - относительная интенсивность 0..1 для анимации.",
           "type": ["object", "null"],

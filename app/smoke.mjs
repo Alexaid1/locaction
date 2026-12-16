@@ -10,7 +10,7 @@ const PLUS = '127, 214, 171';
 const MINUS = '232, 128, 96';
 const NEUTRAL = '207, 216, 210';
 
-export function createSmoke(map, canvas, { segments, points, center, reducedMotion }) {
+export function createSmoke(map, canvas, { segments, points, center, reducedMotion, motion = false }) {
   const ctx = canvas.getContext('2d');
   const paths = buildPaths(segments);
   const lines = points.slice(0, MAX_LINES).map((p, i) => ({ ...p, phase: (i * 0.137) % 1 }));
@@ -22,6 +22,7 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
   let hotKinds = [];
   let hiddenKinds = [];
   let alive = true;
+  let moving = motion && !reducedMotion; // бегущие частицы по желанию; улицы цветом видны всегда
   let raf = 0;
   let last = performance.now();
   let slow = 0;
@@ -109,29 +110,47 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
     }
   }
 
-  // Мягкое свечение улиц под частицами - слой карты (видеокарта), ярче там, где поток сильнее.
-  const glowWidth = (p) => ['interpolate', ['linear'], ['get', p], 0, 0, 1, 14];
+  // Улицы цветом по людности: слой карты (видеокарта). Светлее и тоньше - людей меньше, ярче и толще - больше.
+  // Свечение под ними мягкое, чтобы линии читались и на тёмной подложке.
+  const glowWidth = (p) => ['interpolate', ['linear'], ['get', p], 0, 0, 1, 16];
+  const lineWidth = (p) => ['interpolate', ['linear'], ['get', p], 0, 2, 1, 9];
+  const casingWidth = (p) => ['interpolate', ['linear'], ['get', p], 0, 4, 1, 12];
+  // фиолетовый -> малиновый -> оранжевый -> жёлтый: не сливается с жёлтыми дорогами ночной подложки
+  const lineColor = (p) => ['interpolate', ['linear'], ['get', p], 0, '#5a62c9', 0.3, '#a54bc4', 0.55, '#ee4f86', 0.8, '#ff7d3a', 1, '#ffd23f'];
   if (segments?.features?.length && !map.getSource('flow-glow')) {
+    // поверх 3D-домов, но под подписями улиц: иначе дома закрывают поток
+    const above = map.getLayer('street-names') ? 'street-names' : undefined;
     map.addSource('flow-glow', { type: 'geojson', data: segments });
     map.addLayer({ id: 'flow-glow', type: 'line', source: 'flow-glow', layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#ffd98a', 'line-width': glowWidth(period), 'line-blur': 8, 'line-opacity': 0.2,
-        'line-width-transition': { duration: 600 } } }, 'city-3d');
+      paint: { 'line-color': '#ff9ac0', 'line-width': glowWidth(period), 'line-blur': 9, 'line-opacity': 0.2,
+        'line-width-transition': { duration: 600 } } }, above);
+    map.addLayer({ id: 'flow-casing', type: 'line', source: 'flow-glow',
+      layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', period] },
+      paint: { 'line-color': '#0b1613', 'line-width': casingWidth(period), 'line-opacity': 0.55,
+        'line-width-transition': { duration: 600 } } }, above);
+    map.addLayer({ id: 'flow-lines', type: 'line', source: 'flow-glow',
+      layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', period] },
+      paint: { 'line-color': lineColor(period), 'line-width': lineWidth(period), 'line-opacity': 0.96,
+        'line-color-transition': { duration: 600 }, 'line-width-transition': { duration: 600 } } }, above);
   }
+  const paintPeriod = () => {
+    if (map.getLayer('flow-glow')) map.setPaintProperty('flow-glow', 'line-width', glowWidth(period));
+    if (map.getLayer('flow-casing')) {
+      map.setPaintProperty('flow-casing', 'line-width', casingWidth(period));
+      map.setLayoutProperty('flow-casing', 'line-sort-key', ['get', period]);
+    }
+    if (map.getLayer('flow-lines')) {
+      map.setPaintProperty('flow-lines', 'line-color', lineColor(period));
+      map.setPaintProperty('flow-lines', 'line-width', lineWidth(period));
+      map.setLayoutProperty('flow-lines', 'line-sort-key', ['get', period]);
+    }
+  };
 
   function drawStatic() {
     const { width, height } = canvas.getBoundingClientRect();
     ctx.clearRect(0, 0, width, height);
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
-    const features = segments?.features ?? [];
-    for (let i = 0; i < paths.length; i++) {
-      const v = features[i].properties[period];
-      ctx.strokeStyle = `rgba(${SMOKE}, ${0.08 + 0.5 * v})`;
-      ctx.lineWidth = 1 + 3 * v;
-      ctx.beginPath();
-      paths[i].coords.forEach(([x, y], k) => { const q = map.project([x, y]); if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
-      ctx.stroke();
-    }
     drawLines(0, false);
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -150,8 +169,9 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
       cumulative = cumulate(weights);
       if (t >= 1) blendStart = 0;
     }
-    while (particles.length < budget) particles.push(spawn());
-    if (particles.length > budget) particles.length = budget;
+    const want = moving ? budget : 0;
+    while (particles.length < want) particles.push(spawn());
+    if (particles.length > want) particles.length = want;
 
     const { width, height } = canvas.getBoundingClientRect();
     ctx.clearRect(0, 0, width, height);
@@ -206,8 +226,12 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
       period = next;
       budget = paths.length ? softBudget(period) : 0;
       blendStart = performance.now();
-      if (map.getLayer('flow-glow')) map.setPaintProperty('flow-glow', 'line-width', glowWidth(period));
+      paintPeriod();
       if (reducedMotion) drawStatic();
+    },
+    setMotion(on) {
+      moving = Boolean(on) && !reducedMotion;
+      if (!moving) particles.length = 0;
     },
     hide(kinds) {
       hiddenKinds = kinds ?? [];
@@ -221,6 +245,8 @@ export function createSmoke(map, canvas, { segments, points, center, reducedMoti
       alive = false;
       cancelAnimationFrame(raf);
       map.off('render', drawStatic);
+      if (map.getLayer('flow-lines')) map.removeLayer('flow-lines');
+      if (map.getLayer('flow-casing')) map.removeLayer('flow-casing');
       if (map.getLayer('flow-glow')) map.removeLayer('flow-glow');
       if (map.getSource('flow-glow')) map.removeSource('flow-glow');
       window.removeEventListener('resize', onResize);

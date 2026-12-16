@@ -2,6 +2,7 @@
 import { categoryById } from '../api/stub/osm-categories.mjs';
 import { localIntensity } from '../api/stub/flows.mjs';
 import { quieterShare } from './flow-share.mjs';
+import { busiestStreets } from './busy-streets.mjs';
 import { FORMATS } from './form-model.mjs';
 import { formatInt, indicatorValue, shareBelowText, ZONE_LABEL } from './format.mjs';
 
@@ -37,10 +38,27 @@ function forecastModel(forecast) {
   return { kind: 'pending', message: forecast.message ?? 'Прогноз появится, когда модель пройдёт проверку' };
 }
 
-const BAR_NOTE = 'Полоска - поток у точки по сравнению с улицами рядом. Время суток меняет «дым» на карте.';
-const SHARE_NOTE = 'Процент - сколько проходов в 800 м вокруг тише, чем улица у точки. Время суток меняет «дым» на карте.';
+const BAR_NOTE = 'Полоска - поток у точки по сравнению с улицами рядом. Время суток меняет цвет улиц на карте.';
+const SHARE_NOTE = 'Процент - сколько проходов в 800 м вокруг тише, чем улица у точки. Время суток меняет цвет улиц на карте.';
 
-function flowsModel(card) {
+// Доли источников по периодам: проценты, крупные первыми, меньше 1% не показываем.
+function originsModel(origins) {
+  if (!origins?.length) return null;
+  return Object.fromEntries(PERIODS.map(({ id }) => [id, origins
+    .map((o) => ({ id: o.id, label: o.label, pct: pct(o.shares[id] ?? 0) }))
+    .filter((o) => o.pct >= 1)
+    .sort((a, b) => b.pct - a.pct)]));
+}
+
+const STREET_RADIUS_M = 300; // пять минут пешком: дальше улицы владельцу точки уже ни о чём не говорят
+
+function streetsModel(flows, roads, point) {
+  if (!roads?.length || !flows.segments?.features?.length) return null;
+  const streets = Object.fromEntries(PERIODS.map(({ id }) => [id, busiestStreets(flows.segments, roads, id, 3, { point, radius: STREET_RADIUS_M })]));
+  return Object.values(streets).some((list) => list.length) ? streets : null;
+}
+
+function flowsModel(card, { roads } = {}) {
   const { flows } = card;
   if (flows.status === 'unavailable') return null;
   let rel;
@@ -63,6 +81,8 @@ function flowsModel(card) {
     label: flows.label,
     numbers,
     note: share ? SHARE_NOTE : BAR_NOTE,
+    origins: flows.status === 'estimate' ? originsModel(flows.origins) : null,
+    streets: flows.status === 'estimate' ? streetsModel(flows, roads, card.point) : null,
     bars: PERIODS.map((p) => {
       const value = Math.max(0, Math.min(1, rel[p.id] ?? 0));
       return { ...p, hours: flows.periods.find((x) => x.id === p.id)?.hours ?? '', rel: value, text: share ? `${Math.floor(value * 100)}%` : null };
@@ -87,7 +107,7 @@ function sourceLine({ name, as_of: asOf, license }) {
   return facts.length ? `${name} - ${facts.join(', ')}` : name;
 }
 
-export function panelModel(card) {
+export function panelModel(card, extra = {}) {
   const category = categoryById.get(card.params.category_id);
   const format = FORMATS.find(([id]) => id === card.params.format)?.[1];
   const banner = card.engine.version === 'preview-validated' ? 'Пример состояния: прогноз не настоящий'
@@ -102,7 +122,7 @@ export function panelModel(card) {
     footnote: footnoteOf(card, method),
     explain: card.explain.available,
     forecast: forecastModel(card.forecast),
-    flows: flowsModel(card),
+    flows: flowsModel(card, extra),
     sources: (card.sources ?? []).map(sourceLine),
     limits: card.limits ?? [],
     rows:card.place.indicators.map((i) => ({
