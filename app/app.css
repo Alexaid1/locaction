@@ -216,6 +216,9 @@ body:not([data-screen='home']) .map-expand { display: none; }
 body[data-screen='home'] .map-tools, body[data-screen='form'] .map-tools { display: none; }
 body[data-screen='result'] .map-tools { top: calc(var(--top) + 16px); right: auto; left: 16px; }
 body[data-screen='result'] [data-action='collapse'] { display: none; }
+.map-heat { position: absolute; left: 14px; top: 14px; z-index: 2; display: none; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 999px; background: rgba(246, 240, 226, .88); color: var(--muted); font-size: .78rem; pointer-events: none; }
+.map-heat i { width: 70px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(120, 190, 150, .35), #46a078, #e2aa46, #d6643c); }
+body[data-screen='home'][data-map='ready'] .map-heat, body[data-screen='map'][data-map='ready'] .map-heat { display: flex; }
 .map-hint {
   position: absolute; left: 50%; bottom: 26px; z-index: 3; transform: translateX(-50%); padding: 8px 16px;
   border-radius: 999px; background: var(--c-1c3028d9); color: var(--white); font-size: .9rem; pointer-events: none;

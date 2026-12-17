@@ -3,6 +3,7 @@ import { loadBasemap } from '../map/basemap.mjs';
 import { addBuildingStyle, minZoom as BUILDING_ZOOM } from '../map/buildings.mjs';
 import { inBounds } from '../api/bounds.mjs';
 import { reducedMotion } from './motion.mjs';
+import { densityGeoJSON, densityLayer } from '../map/density.mjs';
 
 const ROAD_LAYERS = ['paths', 'access', 'local-streets', 'arterials', 'main-roads'];
 const PICK = 'pick-3d';
@@ -53,13 +54,22 @@ function propsToBuilding(props) {
   };
 }
 
+// Тепло заведений для обзорного масштаба; не загрузилось - карта просто без него.
+function loadDensity() {
+  return fetch(new URL('../map/density.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+}
+
 export async function createMapView(container) {
-  const [engine, basemap] = await Promise.all([import('../map/vendor/maplibre-gl.mjs'), loadBasemap(), loadEngineStyles()]);
+  const [engine, basemap, density] = await Promise.all([import('../map/vendor/maplibre-gl.mjs'), loadBasemap(), loadDensity(), loadEngineStyles()]);
   engine.setWorkerCount(1);
   engine.setWorkerUrl(new URL('../map/vendor/maplibre-gl-worker.mjs', import.meta.url).href);
   engine.addProtocol('pmtiles', basemap.tileLoader);
 
   const style = addBuildingStyle(basemap.style);
+  if (density?.cells?.length) {
+    style.sources.density = { type: 'geojson', data: densityGeoJSON(density, { root: true }) };
+    style.layers.splice(style.layers.findIndex(({ id }) => id === 'district-fill') + 1, 0, densityLayer('density'));
+  }
   const labels = style.layers.findIndex(({ type }) => type === 'symbol');
   style.layers.splice(labels, 0,
     { id: 'city-3d', type: 'fill-extrusion', source: 'buildings', 'source-layer': 'buildings', minzoom: 14,

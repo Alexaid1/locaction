@@ -12,6 +12,7 @@ import { playCalculating, showResult } from './scene.mjs';
 import { mountCompare, renderBadge, store as compareStore } from './compare.mjs';
 import { EXAMPLE, exampleAt, loadExample, pickOf } from './example.mjs';
 import { heroNote, unavailableHtml } from './unavailable.mjs';
+import { waitForRoads } from './late-roads.mjs';
 import { openReport } from './report-open.mjs';
 import { API_BASE } from '../config.mjs';
 import * as client from '../api/client.mjs';
@@ -255,7 +256,7 @@ app.screens.result = async (state = app.state) => {
   calc?.stop();
   app.card = card;
   if (view) app.scene = showResult(view, card, { padding: scenePadding() });
-  mountResultPanel(sheet, card, {
+  const panel = mountResultPanel(sheet, card, {
     onMotion: (on) => app.scene?.setMotion(on),
     onHighlight: (id) => app.scene?.highlight(id),
     onPeriod: (period) => app.scene?.setPeriod(period),
@@ -267,6 +268,11 @@ app.screens.result = async (state = app.state) => {
     onReport: client.report && !example ? () => reportPage(request, hints.address) : undefined,
     onNew: () => app.screens.backToMap(),
   }, { roads: hints.roads });
+  // На медленном устройстве дороги подгружаются позже карточки: достраиваем блок улиц, когда они появятся.
+  if (view && !hints.roads.some((r) => r.properties?.name)) {
+    waitForRoads(() => view.roadsNear(pick.lngLat, 800), { stopped: () => run !== app.run })
+      .then((roads) => { if (roads.length && run === app.run) panel.setRoads(roads); });
+  }
   renderStepper();
 };
 

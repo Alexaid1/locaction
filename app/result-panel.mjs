@@ -47,11 +47,11 @@ function originsHtml(origins, label) {
 }
 
 // «Самые людные улицы рядом»: названия из карты, полоска - людность относительно самого людного места карточки.
-function streetsHtml(streets) {
+export function streetsHtml(streets, current = Object.keys(streets)[0]) {
   return `<div class="flow-streets">
     <h4>Самые людные улицы в 5 минутах</h4>
-    ${Object.entries(streets).map(([period, list], i) => `
-      <ol class="streets-period" data-streets="${period}" ${i ? 'hidden' : ''}>
+    ${Object.entries(streets).map(([period, list]) => `
+      <ol class="streets-period" data-streets="${period}" ${period === current ? '' : 'hidden'}>
         ${list.length ? list.map((s) => `<li><span>${esc(s.name)}${s.front ? ' <small>у вашей точки</small>' : ''}</span><i class="street-bar"><b style="--w:${Math.round(s.level * 100)}%"></b></i></li>`).join('')
     : '<li class="street-none">В это время названных улиц с заметным потоком нет</li>'}
       </ol>`).join('')}
@@ -165,5 +165,17 @@ export function mountResultPanel(root, card, handlers, extra = {}) {
   root.addEventListener('pointerover', hover);
   root.addEventListener('focusin', hover);
   root.addEventListener('pointerleave', () => handlers.onHighlight?.(null));
-  return { model: m };
+  // Дороги карты пришли позже карточки: достраиваем блок улиц на месте.
+  const setRoads = (roads) => {
+    const streets = panelModel(card, { roads }).flows.streets;
+    if (!streets || !root.isConnected) return;
+    const current = root.querySelector('.period[aria-checked="true"]')?.dataset.period;
+    const holder = document.createElement('div');
+    holder.innerHTML = streetsHtml(streets, current);
+    const block = holder.firstElementChild;
+    const old = root.querySelector('.flow-streets');
+    if (old) old.replaceWith(block);
+    else (root.querySelector('.flow-motion') ?? root.querySelector('.rp-flows'))?.before(block);
+  };
+  return { model: m, setRoads };
 }
